@@ -721,7 +721,7 @@
                     item: 1,
                     loop: true,
                     slideMargin: 0,
-                    rtl: true,
+                    rtl: @json(app()->getLocale() === 'ar'),
                     thumbItem: 6,
                     onBeforeStart: function (el) {
                         // Ensure images are properly sized before slider starts

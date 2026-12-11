@@ -1,5 +1,8 @@
+@php
+    $siteLocale = app()->getLocale() === 'en' ? 'en' : 'ar';
+@endphp
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="{{ $siteLocale }}" dir="{{ $siteLocale === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <!-- Required meta tags -->
@@ -30,7 +33,7 @@
     <!-- custome-css -->
     <link rel="stylesheet" href="{{ asset('stc_css/style.css') }}?v={{ @filemtime(public_path('stc_css/style.css')) ?: time() }}" />
 
-    <title>@yield('title', 'Home-page')</title>
+    <title>@yield('title', __('shop.home'))</title>
     @stack('head')
     <style>
         .cart {
@@ -366,10 +369,15 @@
         <div class="container">
             <div class="top-nav d-flex justify-content-between align-items-center">
                 <div class="text">
-                    <h6>مرحبا بكم في شركة شعاركو للمعدات الصناعية</h6>
+                    <h6>{{ __('shop.welcome') }}</h6>
+                </div>
+                <div class="top-nav-tools d-flex align-items-center">
+                <div class="lang-switch" aria-label="Language">
+                    <a href="{{ route('language.switch', 'en') }}" class="{{ $siteLocale === 'en' ? 'is-active' : '' }}" @if($siteLocale === 'en') aria-current="true" @endif>EN</a>
+                    <a href="{{ route('language.switch', 'ar') }}" class="{{ $siteLocale === 'ar' ? 'is-active' : '' }}" @if($siteLocale === 'ar') aria-current="true" @endif>AR</a>
                 </div>
                 <div class="social-icons d-flex">
-                    <p>تابعنا:</p>
+                    <p>{{ __('shop.follow_us') }}</p>
                     <ul class="d-flex list-unstyled">
                         <li><a href="{{ company_setting()->facebook }}" target="_blank"><img
                                     src="{{asset('stc_css/images/Facebook.svg')}}" alt="Facebook"></a></li>
@@ -382,6 +390,7 @@
                                     src="{{asset('stc_css/images/Youtube.svg')}}" alt="Youtube"></a></li>
                     </ul>
 
+                </div>
                 </div>
             </div>
         </div>
@@ -400,7 +409,7 @@
                             <div class="input_search d-flex">
                                 <span class="search-button"><i class="fas fa-search"></i></span>
                                 <input type="text" name="query" id="search" class="form-control"
-                                    value="{{ request('query') }}" placeholder="ابحث">
+                                    value="{{ request('query') }}" placeholder="{{ __('shop.search') }}">
                             </div>
                         </form>
                         <div class="dropdown">
@@ -419,7 +428,7 @@
                     </div> -->
                     <div class="cart">
                         <a class="cart_icon" href="{{ route('cart-page') }}" style="position: relative;">
-                            <img src="{{ asset('stc_css/images/ShoppingCartSimple.svg') }}" alt="Cart"
+                            <img src="{{ asset('stc_css/images/ShoppingCartSimple.svg') }}" alt="{{ __('shop.cart') }}"
                                 style="width: 30px; height: 30px;">
                             @php
                                 $totalItems = App\Helpers\CartHelper::getTotalItems();
@@ -443,15 +452,15 @@
 
                                 <div class="dropdown_menu">
                                     <ul>
-                                        <li><a href="#">My profile</a></li>
-                                        <li><a href="{{ route('log_out') }}">Logout</a></li>
+                                        <li><a href="#">{{ __('shop.my_profile') }}</a></li>
+                                        <li><a href="{{ route('log_out') }}">{{ __('shop.logout') }}</a></li>
                                     </ul>
                                 </div>
                             </div>
                         @else
                             <div class="user_login">
                                 <a href="{{ route('sign_in') }}"><img src="{{asset('stc_css/images/User.svg')}}"
-                                        alt="User"></a>
+                                        alt="{{ __('shop.user') }}"></a>
 
                             </div>
                         @endif
@@ -476,7 +485,7 @@
                         
                         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                             data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
-                            aria-label="Toggle navigation">
+                            aria-label="{{ __('shop.open_menu') }}">
                             <span class="navbar-toggler-icon"></span>
                         </button>
                         <div class="collapse navbar-collapse" id="navbarNav">
@@ -484,19 +493,19 @@
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{route('products')}}">
                                         <i class="fas fa-box"></i>
-                                        منتجات
+                                        {{ __('shop.products') }}
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{route('about-us')}}">
                                         <i class="fas fa-info-circle"></i>
-                                        معلومات عنا
+                                        {{ __('shop.about') }}
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{route('contact_us')}}">
                                         <i class="fas fa-headset"></i>
-                                        دعم العملاء
+                                        {{ __('shop.support') }}
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -504,13 +513,13 @@
                                         <button class="btn btn-primary dropdown-toggle" type="button" id="categoryDropdown"
                                             data-bs-toggle="dropdown" aria-expanded="false">
                                             <i class="fas fa-tags"></i>
-                                            {{ $brands->firstWhere('id', request('id'))?->name ?? 'جميع العلامات التجارية' }}
+                                            {{ $brands->firstWhere('id', request('id'))?->name ?? __('shop.all_brands') }}
                                         </button>
                                         <ul class="dropdown-menu" aria-labelledby="categoryDropdown">
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('products') }}">
                                                     <i class="fas fa-th-large"></i>
-                                                    All Brands
+                                                    {{ __('shop.all_brands') }}
                                                 </a>
                                             </li>
                                             @foreach ($brands as $brand)
@@ -541,7 +550,7 @@
                 <!-- Mobile Cart Icon -->
                 <a href="{{ route('cart-page') }}" class="mobile-cart-icon">
                     <div style="position: relative;">
-                        <img src="{{ asset('stc_css/images/ShoppingCartSimple.svg') }}" alt="Cart">
+                        <img src="{{ asset('stc_css/images/ShoppingCartSimple.svg') }}" alt="{{ __('shop.cart') }}">
                         @php
                             $totalItems = App\Helpers\CartHelper::getTotalItems();
                         @endphp
@@ -565,16 +574,16 @@
                         </div>
                         <div id="mobile-user-menu" style="display: none; position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; z-index: 1000; margin-top: 5px;">
                             <a href="#" style="display: block; padding: 10px 15px; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">
-                                <i class="fas fa-user-circle" style="margin-right: 8px;"></i>My Profile
+                                <i class="fas fa-user-circle" style="margin-right: 8px;"></i>{{ __('shop.my_profile') }}
                             </a>
                             <a href="{{ route('log_out') }}" style="display: block; padding: 10px 15px; color: #333; text-decoration: none;">
-                                <i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i>Logout
+                                <i class="fas fa-sign-out-alt" style="margin-right: 8px;"></i>{{ __('shop.logout') }}
                             </a>
                         </div>
                     </div>
                 @else
                     <a href="{{ route('sign_in') }}" class="mobile-user-icon">
-                        <img src="{{ asset('stc_css/images/User.svg') }}" alt="User">
+                        <img src="{{ asset('stc_css/images/User.svg') }}" alt="{{ __('shop.user') }}">
                     </a>
                 @endif
             </div>
@@ -628,7 +637,7 @@
                 dots: true,
                 autoplay: true,
                 autoplayTimeout: 5000000,
-                rtl: true,
+                rtl: @json($siteLocale === 'ar'),
                 autoHeight: true,
                 responsive: {
                     0: {
@@ -701,7 +710,7 @@
                 margin: 15,
                 nav: true,
                 dots: false,
-                rtl: true,
+                rtl: @json($siteLocale === 'ar'),
                 navText: [
                     '<i class="custom-arrow left-arrow"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368"><path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"/></svg></i>', // Custom left arrow
                     '<i class="custom-arrow right-arrow"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368"><path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"/></svg></i>'  // Custom right arrow
@@ -775,10 +784,10 @@
 
     <script>
         window.ShaarcoCart = {
-            defaultLabel: 'أضف إلى السلة',
-            successLabel: '✓ تمت الإضافة',
-            toastSuccess: 'تمت إضافة المنتج إلى السلة بنجاح',
-            toastError: 'تعذرت إضافة المنتج. يرجى المحاولة مرة أخرى.',
+            defaultLabel: @json(__('shop.add_to_cart')),
+            successLabel: @json(__('shop.added')),
+            toastSuccess: @json(__('shop.cart_success')),
+            toastError: @json(__('shop.cart_error')),
 
             refreshBadge: function () {
                 $.get('{{ route('get.cart.count') }}', function (data) {

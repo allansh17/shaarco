@@ -71,6 +71,20 @@ Route::get('/getProductsByCategory', [ProductController::class, 'getProductsByCa
 Route::get('/getBrandCategories/{brandId}', [HomeController::class, 'getBrandCategories'])->name('getBrandCategories');
 
 
+Route::get('/language/{locale}', function ($locale) {
+    session(['locale' => $locale]);
+
+    $cookie = cookie('locale', $locale, 60 * 24 * 365);
+    $previous = url()->previous();
+    $previousHost = parse_url($previous, PHP_URL_HOST);
+
+    if (!$previousHost || $previousHost !== request()->getHost() || str_contains($previous, '/language/')) {
+        return redirect()->route('index')->withCookie($cookie);
+    }
+
+    return redirect()->back()->withCookie($cookie);
+})->where('locale', 'en|ar')->name('language.switch');
+
 Route::get('/', [HomeController::class, 'index'])->name('index');
 Route::get('/productdetails/{id}', [HomeController::class, 'productdetails'])->name('productdetails');
 

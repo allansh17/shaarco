@@ -7,6 +7,13 @@
   body, html {font-family: 'Tajawal', Arial, sans-serif; /* Use an Arabic-friendly font */
     text-align: right;
     direction: rtl;}
+
+  html[dir="ltr"],
+  html[dir="ltr"] body {
+    font-family: 'Roboto', Arial, sans-serif;
+    text-align: left;
+    direction: ltr;
+  }
   a{text-decoration:none !important;}
   ul{margin:0;padding:0;}
   li{list-style:none;}
@@ -65,6 +72,33 @@ header {
 
 .top-nav .social-icons img {
     margin: 5px;
+}
+
+.lang-switch {
+    display: flex;
+    align-items: center;
+    direction: ltr;
+    gap: 4px;
+    margin: 0 10px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 2px;
+}
+
+.lang-switch a {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    line-height: 1.4;
+}
+
+.lang-switch a.is-active {
+    background: #fff;
+    color: #1B6392;
 }
 
 .top-nav .text h6 {

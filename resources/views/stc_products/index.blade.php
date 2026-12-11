@@ -71,7 +71,7 @@
 <div class="hero_slider">
     <div class="hero_slider-fullwidth">
         <div class="hero_card">
-            <div class="owl-carousel hero_carousel owl-rtl owl-loaded owl-drag">
+            <div class="owl-carousel hero_carousel {{ app()->getLocale() === 'ar' ? 'owl-rtl' : '' }} owl-loaded owl-drag">
                 <div class="owl-stage-outer">
                     <div class="owl-stage"
                         style="transform: translate3d(4504px, 0px, 0px); transition: 0.25s; width: 7882px;">
@@ -352,7 +352,7 @@
     <div class="hero_slider">
     <div class="container">
         <div class="hero_card">
-            <div class="owl-carousel hero_carousel owl-rtl owl-loaded owl-drag">
+            <div class="owl-carousel hero_carousel {{ app()->getLocale() === 'ar' ? 'owl-rtl' : '' }} owl-loaded owl-drag">
                 <div class="owl-stage-outer">
                     <div class="owl-stage"
                         style="transform: translate3d(4504px, 0px, 0px); transition: 0.25s; width: 7882px;">
@@ -633,7 +633,7 @@ $(document).ready(function() {
             autoplay: true,
             autoplayTimeout: 5000,
             autoplayHoverPause: true,
-            rtl: true,
+            rtl: @json(app()->getLocale() === 'ar'),
             autoHeight: true,
             responsive: {
                 0: { items: 1 },
