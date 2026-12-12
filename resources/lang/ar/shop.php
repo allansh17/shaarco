@@ -45,6 +45,6 @@ return [
     'filter_products' => 'فرز المنتجات',
     'sidebar_categories' => 'التصنيفات',
     'clear_filters' => 'مسح الفلاتر',
-    'search_placeholder' => 'ابحث عن أي شيء...',
+    'search_placeholder' => 'ابحث عن كود او اسم المنتج',
     'sort_by' => 'فرز حسب:',
 ];
