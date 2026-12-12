@@ -224,7 +224,7 @@
                         </div>
                         <div class="search-custom_btn">
                             <input type="text" id="searchBox1" class="form-control" placeholder="{{ __('shop.search_placeholder') }}" value="{{ request('query1') }}" autocomplete="off">
-                            <button class="btn" type="button" id="searchButton1">{{ __('shop.search') }}</button>
+                            <button type="button" id="searchButton1" aria-label="{{ __('shop.search') }}"><i class="fas fa-search"></i></button>
                         </div>
                     </div>
                     <div class="row" id="productTable">

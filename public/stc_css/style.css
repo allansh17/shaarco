@@ -1316,14 +1316,15 @@ li.breadcrumb-item.active {
     align-items: center;
     margin-bottom: 15px;
     justify-content: space-between;
+    gap: 20px;
 }
 .Short_by .form-select {
     margin-bottom: 0;
     background-color: transparent;
     border: 1px solid #E4E7E9;
     width: 180px;
-    height: 38px;
-    margin-right: 14px;
+    height: 42px;
+    flex-shrink: 0;
     background-position: right 0.75rem center;
     padding: 0.375rem 2.25rem 0.375rem 0.75rem;
 }
@@ -1333,22 +1334,63 @@ html[dir="rtl"] .Short_by .form-select {
 }
 
 .search-custom_btn {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
+    flex: 1;
+    min-width: 260px;
+    max-width: 460px;
 }
-.Short_by .d-flex { align-items: center;}
+.Short_by > .d-flex {
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+.search-custom_btn .form-control {
+    height: 42px;
+    width: 100%;
+    border: 1px solid #E4E7E9;
+    border-radius: 4px;
+    padding-inline-end: 44px;
+    box-shadow: none;
+}
 
 .search-custom_btn button {
-    margin-right: 10px;
-    padding: 6px 15px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    width: 42px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #191C1F;
+    line-height: 1;
 }
 
+.search-custom_btn button:hover {
+    background: transparent;
+    color: #3887CD;
+}
 
 .Short_by h5 {
     font-size: 14px;
     margin: 0;
     color: #191C1F;
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .Short_by {
+        flex-wrap: wrap;
+    }
+    .search-custom_btn {
+        min-width: 0;
+        max-width: none;
+        flex: 1 1 100%;
+    }
 }
 ul.pagination {
     align-items: center;
