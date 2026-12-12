@@ -1261,6 +1261,24 @@ li.breadcrumb-item.active {
 .product_list_p {
     padding: 40px 0 0;
 }
+
+/* Products page only: keep the filter box on screen, and use a shorter photo frame */
+@media (min-width: 768px) {
+    .product_list_p #filter-form {
+        position: sticky;
+        top: 16px;
+        z-index: 5;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+    }
+}
+
+@media (min-width: 577px) {
+    .product_list_p .product_img {
+        height: 180px;
+        max-height: 180px;
+    }
+}
 .select_filter {
     border-top: 1px solid #DDDDDD;
     padding: 15px;
