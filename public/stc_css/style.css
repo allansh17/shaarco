@@ -1428,14 +1428,31 @@ ul.pagination {
 
 .product_details {
     padding: 40px 0;
+    --product-photo-h: 460px;
 }
 .lSSlideWrapper.usingCss {
     border: 1px solid #E4E7E9;
     border-radius: 5px;
     text-align: center;
-    max-height: 460px;
-    height: 460px;
+    max-height: var(--product-photo-h);
+    height: var(--product-photo-h);
     margin-bottom: 15px;
+}
+.product_details .lSSlideWrapper.usingCss .lSSlide,
+.product_details .lSSlideWrapper.usingCss ul#lightSlider,
+.product_details .lSSlideWrapper.usingCss li.lslide,
+.product_details .lSSlideWrapper.usingCss li.lslide .image-container,
+.product_details .lSSlideWrapper.usingCss li.lslide a {
+    height: var(--product-photo-h) !important;
+    max-height: var(--product-photo-h) !important;
+}
+.product_details .lSSlideWrapper.usingCss li.lslide img,
+.product_details .lSSlideWrapper.usingCss li.lslide video {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center;
 }
 
 /* Fix for lightSlider image zooming issue */
@@ -1620,6 +1637,22 @@ button.btn.btn-default.btn-number {
 }
 .warrent_images {
     margin-top: 15px;
+}
+.product_dis,
+.product_dis .product_dis_inner,
+.product_dis .tab-content,
+.product_dis .table,
+.product_dis th,
+.product_dis td,
+.product_dis p,
+.product_dis h3 {
+    direction: rtl;
+    text-align: right;
+    font-family: 'Cairo', Arial, sans-serif;
+}
+.product_dis #pills-contact,
+.product_dis #pills-contact h3 {
+    text-align: center;
 }
 .product_dis_inner {
     border: 1px solid #ddd;
@@ -2229,6 +2262,7 @@ button.btn.btn-mobal svg {
     }
 
     .imag_offer { display: none;}
+    .product_details { --product-photo-h: 360px; }
     .lSSlideWrapper.usingCss {
         max-height: 360px;
     height: 360px;
@@ -2312,9 +2346,10 @@ button.btn.btn-mobal svg {
         margin-top: 30px;
     }
     .slider_btn_hero { bottom: 14px;}
+    .product_details { --product-photo-h: 320px; }
     .lSSlideWrapper.usingCss {
-        max-height: 360px;
-    height: 360px;
+        max-height: 320px;
+    height: 320px;
     }
     .product_inner {
         margin-top: 20px;
