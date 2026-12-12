@@ -756,14 +756,20 @@ button.btn.btn-hero svg{
         gap: 15px;
     }
     
-    .brands_grid {
-        grid-template-columns: repeat(auto-fill, minmax(130px, 165px));
-        gap: 14px;
+    .brands_section .brands_grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        padding: 8px 0;
     }
 
-    .brand_bubble {
+    .brands_section .brand_bubble {
         padding: 6px;
-        max-width: 165px;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .brand_navigation_container {
+        min-height: 0;
     }
     
     .category_bubble {
@@ -2252,6 +2258,7 @@ button.btn.btn-mobal svg {
     }
     .brands_section { 
         padding: 20px 0;
+        min-height: 0;
     }
     .product_slider {
         padding: 30px 0 20px;

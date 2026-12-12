@@ -36,6 +36,18 @@
         object-fit: contain !important;
         object-position: center;
     }
+    @media (max-width: 768px) {
+        .brands_section .brands_grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            padding: 8px 0;
+        }
+        .brands_section .brand_bubble {
+            max-width: none;
+            min-width: 0;
+            padding: 4px;
+        }
+    }
     @media (max-width: 991px) {
         .imag_offer {
             display: block !important;
