@@ -42,4 +42,9 @@ return [
     'cart' => 'Cart',
     'user' => 'Account',
     'home' => 'Home',
+    'filter_products' => 'Filter products',
+    'sidebar_categories' => 'Categories',
+    'clear_filters' => 'Clear Filters',
+    'search_placeholder' => 'Search by name or code',
+    'sort_by' => 'Sort by:',
 ];

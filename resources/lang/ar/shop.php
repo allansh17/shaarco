@@ -42,4 +42,9 @@ return [
     'cart' => 'السلة',
     'user' => 'الحساب',
     'home' => 'الرئيسية',
+    'filter_products' => 'فرز المنتجات',
+    'sidebar_categories' => 'التصنيفات',
+    'clear_filters' => 'مسح الفلاتر',
+    'search_placeholder' => 'ابحث عن أي شيء...',
+    'sort_by' => 'فرز حسب:',
 ];

@@ -144,6 +144,10 @@ header {
 .input_search .form-control {
     border: 0;
     box-shadow: none !important;
+    padding-left: 42px;
+}
+html[dir="ltr"] .search-bar .input_search .form-control {
+    padding-right: 42px;
 }
 .card_brand { border-top: 1px solid #1f75a1;}
 
@@ -159,6 +163,10 @@ header {
 
 .search-bar ::placeholder {
     float: right;
+}
+html[dir="ltr"] .search-bar ::placeholder {
+    float: none;
+    text-align: center;
 }
 
 button#categoryDropdown {
@@ -205,6 +213,7 @@ button#categoryDropdown.dropdown-toggle::after {
     border-left: 0;
     position: absolute;
     left: 0;
+    z-index: 2;
     color: #191C1F;
     line-height: 26px;
 }
@@ -1297,6 +1306,12 @@ li.breadcrumb-item.active {
     width: 180px;
     height: 38px;
     margin-right: 14px;
+    background-position: right 0.75rem center;
+    padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+}
+html[dir="rtl"] .Short_by .form-select {
+    background-position: left 0.75rem center;
+    padding: 0.375rem 0.75rem 0.375rem 2.25rem;
 }
 
 .search-custom_btn {
