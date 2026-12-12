@@ -350,6 +350,13 @@
                         </div>
                     @endif
 
+                    <div class="product_wa">
+                        @include('stc_products.partials.whatsapp-product', [
+                            'name' => $productdetails->name,
+                            'url' => route('productdetails', $productdetails->id),
+                        ])
+                    </div>
+
                     <div class="warrent_images d-flex mt-3">
                         @if(isset($productdetails->warranty) && $productdetails->warranty > 0)
                             <div class="warranty-icon-container">
@@ -471,8 +478,14 @@
                                         <div class="product_price">{{$product->normal_price}}</div>
                                     @endif
                                 </div>
+                            </a>
+                            <div class="product_wa">
+                                @include('stc_products.partials.whatsapp-product', [
+                                    'name' => $product->name,
+                                    'url' => route('productdetails', $product->id),
+                                ])
+                            </div>
                         </div>
-                        </a>
                     </div>
                 @endforeach
             </div>

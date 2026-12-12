@@ -245,14 +245,7 @@
                                     </div>
                                     <div class="slider_btn_hero">
                                         <a href="{{route('products')}}">
-                                            <button type="button" class="btn btn-hero" id="btnn">{{ __('shop.more_info') }}
-                                                <svg xmlns="http://www.w3.org/2000/svg" height="24px"
-                                                    viewBox="0 -960 960 960" width="24px" fill="#5f6368">
-                                                    <path
-                                                        d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z">
-                                                    </path>
-                                                </svg>
-                                            </button>
+                                            <button type="button" class="btn btn-hero" id="btnn">{{ __('shop.more_info') }}</button>
                                         </a>
                                     </div>
                                 </div>
@@ -393,6 +386,12 @@
                                     @endif
                                 </div>
                             </a>
+                            <div class="product_wa">
+                                @include('stc_products.partials.whatsapp-product', [
+                                    'name' => $product->name,
+                                    'url' => route('productdetails', $product->id),
+                                ])
+                            </div>
                         </div>
                     </div>
                 @endforeach
@@ -480,12 +479,7 @@
                                     @endif
                                     <p>{!! $product->full_description !!}</p>
 
-                                    <button type="button" class="btn btn-hero" id="btnn">المزيد من المعلومات <svg
-                                            xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
-                                            width="24px" fill="#5f6368">
-                                            <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z">
-                                            </path>
-                                        </svg></button>
+                                    <button type="button" class="btn btn-hero" id="btnn">{{ __('shop.more_info') }}</button>
                                 </div>
                                 <div class="imag_offer">
                                     <img src="{{asset('uploads/product/product_image/' . $product->product_image)}}" alt="">
@@ -493,6 +487,12 @@
 
                             </div>
                         </a>
+                        <div class="product_wa">
+                            @include('stc_products.partials.whatsapp-product', [
+                                'name' => $product->name,
+                                'url' => route('productdetails', $product->id),
+                            ])
+                        </div>
 
                     </div>
 
@@ -567,8 +567,8 @@
                 <div class="feature_text">
                     <h4>{{ __('shop.support_247') }}</h4>
                     <p>{{ __('shop.support_call') }}</p>
-                    <p>00970592350011</p>
-                    <p>00972524012039</p>
+                    <p><a href="https://wa.me/972585332645" target="_blank" rel="noopener">00972585332645</a></p>
+                    <p><a href="https://wa.me/972524012039" target="_blank" rel="noopener">00972524012039</a></p>
                 </div>
             </div>
 

@@ -44,8 +44,10 @@
                     <div class="phone_foot" style="    display: inline-flex;align-items: anchor-center;">
                         <i class="fa-brands fa-whatsapp" style="margin-left: 15px; color: #dde1de;"></i>
                         &nbsp;&nbsp;
-                        <div><a href="tel:00970592350011">00970592350011</a> 
-                            <a href="tel:00970592350011">00972524012039</a></div>
+                        <div>
+                            <a href="https://wa.me/972585332645" target="_blank" rel="noopener">00972585332645</a>
+                            <a href="https://wa.me/972524012039" target="_blank" rel="noopener">00972524012039</a>
+                        </div>
                         
                     </div>
                     <p>{{ __('shop.address') }}</p>

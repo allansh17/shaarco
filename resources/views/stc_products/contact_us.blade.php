@@ -139,19 +139,24 @@
                                 <div class="cont_info_text">
                                     <h3>{{ __('shop.contact_call_title') }}</h3>
                                     <p>{{ __('shop.contact_hours') }}</p>
-                                    <div class="num"><a href="tel:+1-202-555-0126">0585332645 , 0599332645</a></div>
+                                    <div class="num">
+                                        <a href="tel:+970592350011">0592350011</a>
+                                        <a href="tel:+970599332645">0599332645</a>
+                                    </div>
 
                                     <div class="cont_card">
 
                                         <div class="cont_info_text">
                                             <h3>{{ __('shop.contact_whatsapp') }}</h3>
 
-                                            <div class="num"><a href="tel:+1-202-555-0126">+972524012039 , +970592350011</a>
+                                            <div class="num">
+                                                <a href="https://wa.me/972524012039" target="_blank" rel="noopener">+972524012039</a>
+                                                <a href="https://wa.me/972585332645" target="_blank" rel="noopener">+972585332645</a>
                                             </div>
 
                                         </div>
                                     </div>
-                                    <a id="call-button" href="tel:+970 0599332645" class="btn btn-call"
+                                    <a id="call-button" href="tel:+970592350011" class="btn btn-call"
                                         style="display: none;">
                                         {{ __('shop.contact_call_btn') }}
                                         <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"

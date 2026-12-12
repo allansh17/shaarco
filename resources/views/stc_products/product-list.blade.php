@@ -275,6 +275,12 @@
                                             @endif
                                         </div>
                                     </a>
+                                    <div class="product_wa">
+                                        @include('stc_products.partials.whatsapp-product', [
+                                            'name' => $product->name,
+                                            'url' => route('productdetails', $product->id),
+                                        ])
+                                    </div>
                                 </div>
                             </div>
                         @endforeach

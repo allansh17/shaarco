@@ -873,6 +873,31 @@ button.btn.btn-hero svg{
 .product_con {
     padding: 14px;
 }
+.product_wa {
+    padding: 0 14px 14px;
+}
+a.btn-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #25D366;
+    color: #fff;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
+}
+a.btn-whatsapp:hover {
+    background: #1dae54;
+    color: #fff;
+}
+.best-product-card .product_wa {
+    padding: 0;
+}
 .product_con h6 {
     font-size: 14px;
     color: #666666;

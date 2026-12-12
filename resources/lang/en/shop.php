@@ -112,4 +112,6 @@ return [
     'contact_map' => 'Find us on Google Maps',
     'contact_sent' => 'Your message has been sent successfully!',
     'contact_wait' => 'Please wait before sending another message. You can send one message every 15 minutes.',
+    'whatsapp_ask' => 'WhatsApp',
+    'whatsapp_inquire' => "I'd like to inquire about this product from your website",
 ];
