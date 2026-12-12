@@ -32,6 +32,7 @@ return [
     'address' => 'Industrial Zone, Hesba St., Nablus, Palestine',
     'retail' => 'Retail sales',
     'wholesale' => 'Wholesale',
+    'management' => 'Management',
     'credits' => 'Developed by STC © 2018',
     'add_to_cart' => 'Add to cart',
     'added' => '✓ Added',

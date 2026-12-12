@@ -54,6 +54,7 @@
                         <div>
                             <p style="display: flex; align-items: baseline;"><a href="mailto:allansh17@hotmail.com">allansh17@hotmail.com</a>&nbsp;&nbsp;- {{ __('shop.retail') }} </p>
                             <p style="display: flex; align-items: baseline;"><a href="mailto:magic-washer11@hotmail.com">magic-washer11@hotmail.com</a>&nbsp;&nbsp;- {{ __('shop.wholesale') }}</p>
+                            <p style="display: flex; align-items: baseline;"><a href="mailto:stc@shaar.ps">stc@shaar.ps</a>&nbsp;&nbsp;- {{ __('shop.management') }}</p>
                         </div>    
                     </div>
                 </div>

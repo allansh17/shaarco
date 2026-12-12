@@ -2302,10 +2302,37 @@ button.btn.btn-mobal svg {
 }
 
 @media (max-width:460px) {
+    .about_card_inner {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        padding: 12px 6px;
+    }
     .card_item {
-        width: 100%;
-        margin: 15px 0;
+        width: 25%;
+        margin: 0;
+        padding: 0 4px;
         border: 0;
+        border-left: 1px solid #ddd;
+    }
+    .card_item:nth-child(2) {
+        border-left: 1px solid #ddd;
+    }
+    .ab_card_icon {
+        margin-bottom: 4px;
+    }
+    .ab_card_icon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .feature_text h4 {
+        font-size: 11px;
+        margin: 0 0 4px;
+        line-height: 1.2;
+    }
+    .feature_text p {
+        font-size: 9px;
+        line-height: 1.25;
+        overflow-wrap: break-word;
     }
     .top-nav .text h6 { display:none; }
     .top-nav.d-flex.justify-content-between.align-items-center { justify-content: center !important; padding: 0;}
