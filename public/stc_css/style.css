@@ -1725,6 +1725,13 @@ h5.btn_hero_ab {
     color: #475156;
     font-size: 15px;
 }
+.about-story p {
+    margin-bottom: 14px;
+    line-height: 1.8;
+}
+.about-story strong {
+    color: #191C1F;
+}
 .about_hero_text ul li {
     padding: 15px 36px 1px 8px;
     font-size: 15px;
@@ -1802,12 +1809,8 @@ h5.btn_hero_ab {
 .summery_card p { 
     font-size: 14px;
     color: #475156;
-    overflow: hidden;
-   display: -webkit-box;
-   -webkit-line-clamp: 4; /* number of lines to show */
-           line-clamp: 4; 
-   -webkit-box-orient: vertical;
-   min-height: 85px;
+    line-height: 1.7;
+    min-height: 85px;
 }
 .summery_card_img {
     border: 1px solid #E4E7E9;
