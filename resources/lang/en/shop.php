@@ -9,7 +9,7 @@ return [
     'products' => 'Products',
     'about' => 'About us',
     'support' => 'Customer support',
-    'all_brands' => 'All brands',
+    'all_brands' => 'All Categories',
     'quick_links' => 'Quick links',
     'contact' => 'Contact us',
     'top_categories' => 'Categories',

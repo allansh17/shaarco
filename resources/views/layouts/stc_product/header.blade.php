@@ -149,8 +149,9 @@
         }
 
         .dropdown-toggle::after {
-            margin-right: 2.5em; /* Increased margin-right to move it further left */
-            margin-left: -0.80em; /* Ensure no left margin */
+            position: static;
+            margin: 0 0 0 0.35rem;
+            transform: none;
         }
 
         .dropdown-menu {
@@ -491,14 +492,38 @@
                         <div class="collapse navbar-collapse" id="navbarNav">
                             <ul class="navbar-nav">
                                 <li class="nav-item">
+                                    <div class="dropdown">
+                                        <button class="nav-link dropdown-toggle" type="button" id="categoryDropdown"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="fas fa-table-cells-large"></i>
+                                            {{ $brands->firstWhere('id', request('id'))?->name ?? __('shop.all_brands') }}
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="categoryDropdown">
+                                            <li>
+                                                <a class="dropdown-item" href="{{ route('products') }}">
+                                                    {{ __('shop.all_brands') }}
+                                                </a>
+                                            </li>
+                                            @foreach ($brands as $brand)
+                                                <li>
+                                                    <a class="dropdown-item {{ request('id') == $brand->id ? 'active' : '' }}"
+                                                       href="{{ route('getproducts', ['id' => $brand->id]) }}">
+                                                        {{ $brand->name }}
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" href="{{route('products')}}">
-                                        <i class="fas fa-box"></i>
+                                        <i class="fas fa-box-open"></i>
                                         {{ __('shop.products') }}
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{route('about-us')}}">
-                                        <i class="fas fa-info-circle"></i>
+                                        <i class="fas fa-building"></i>
                                         {{ __('shop.about') }}
                                     </a>
                                 </li>
@@ -508,33 +533,6 @@
                                         {{ __('shop.support') }}
                                     </a>
                                 </li>
-                                <li class="nav-item">
-                                    <div class="dropdown">
-                                        <button class="btn btn-primary dropdown-toggle" type="button" id="categoryDropdown"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="fas fa-tags"></i>
-                                            {{ $brands->firstWhere('id', request('id'))?->name ?? __('shop.all_brands') }}
-                                        </button>
-                                        <ul class="dropdown-menu" aria-labelledby="categoryDropdown">
-                                            <li>
-                                                <a class="dropdown-item" href="{{ route('products') }}">
-                                                    <i class="fas fa-th-large"></i>
-                                                    {{ __('shop.all_brands') }}
-                                                </a>
-                                            </li>
-                                            @foreach ($brands as $brand)
-                                                <li>
-                                                    <a class="dropdown-item {{ request('id') == $brand->id ? 'active' : '' }}" 
-                                                       href="{{ route('getproducts', ['id' => $brand->id]) }}">
-                                                        <i class="fas fa-tag"></i>
-                                                        {{ $brand->name }}
-                                                    </a>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-                                </li>
-
                             </ul>
                         </div>
                     </div>

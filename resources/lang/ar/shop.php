@@ -9,7 +9,7 @@ return [
     'products' => 'منتجات',
     'about' => 'معلومات عنا',
     'support' => 'دعم العملاء',
-    'all_brands' => 'جميع العلامات التجارية',
+    'all_brands' => 'جميع التصنيفات',
     'quick_links' => 'روابط سريعة',
     'contact' => 'اتصل بنا',
     'top_categories' => 'التصنيفات',
