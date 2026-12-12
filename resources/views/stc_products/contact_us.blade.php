@@ -17,8 +17,8 @@
                                     d="M11.875 16.2498V12.4998C11.875 12.334 11.8092 12.1751 11.6919 12.0579C11.5747 11.9406 11.4158 11.8748 11.25 11.8748H8.75C8.58424 11.8748 8.42527 11.9406 8.30806 12.0579C8.19085 12.1751 8.125 12.334 8.125 12.4998V16.2498C8.125 16.4156 8.05915 16.5745 7.94194 16.6917C7.82473 16.809 7.66576 16.8748 7.5 16.8748H3.75C3.58424 16.8748 3.42527 16.809 3.30806 16.6917C3.19085 16.5745 3.125 16.4156 3.125 16.2498V9.02324C3.1264 8.93674 3.14509 8.8514 3.17998 8.77224C3.21486 8.69308 3.26523 8.6217 3.32812 8.5623L9.57812 2.88261C9.69334 2.77721 9.84384 2.71875 10 2.71875C10.1562 2.71875 10.3067 2.77721 10.4219 2.88261L16.6719 8.5623C16.7348 8.6217 16.7851 8.69308 16.82 8.77224C16.8549 8.8514 16.8736 8.93674 16.875 9.02324V16.2498C16.875 16.4156 16.8092 16.5745 16.6919 16.6917C16.5747 16.809 16.4158 16.8748 16.25 16.8748H12.5C12.3342 16.8748 12.1753 16.809 12.0581 16.6917C11.9408 16.5745 11.875 16.4156 11.875 16.2498Z"
                                     stroke="#5F6C72" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            بيت</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">دعم العملاء</li>
+                            {{ app()->getLocale() === 'en' ? __('shop.home') : 'بيت' }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ app()->getLocale() === 'en' ? __('shop.support') : 'دعم العملاء' }}</li>
                 </ol>
             </nav>
         </div>
@@ -29,14 +29,14 @@
     <div class="contact_hero">
         <div class="container">
             <div class="contact_hedding">
-                <h3>تواصل معنا</h3>
-                <h1>معلومات الاتصال</h1>
+                <h3>{{ __('shop.contact_tag') }}</h3>
+                <h1>{{ __('shop.contact_title') }}</h1>
             </div>
             <div class="contact_f">
                 <div class="row">
                     <div class="col-md-7">
                         <div class="contact_form">
-                            <h4>لطلب عرض أسعار مجاني، قم بملء النموذج السريع الخاص بنا.</h4>
+                            <h4>{{ __('shop.contact_form_lead') }}</h4>
                             @if (session('success'))
                                 <div class="alert alert-success">
                                     {{ session('success') }}
@@ -57,22 +57,21 @@
                                     <div class="col-6">
                                         <div class="form-group">
                                             <input type="email" id="email" class="form-control" name="email"
-                                                placeholder="بريد إلكتروني" required>
+                                                placeholder="{{ __('shop.contact_email') }}" required>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <div class="form-group">
                                             <input type="text" id="name" class="form-control" name="name"
-                                                placeholder="الاسم الكامل " required>
+                                                placeholder="{{ __('shop.contact_full_name') }}" required>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="form-group mobile_code">
                                     <input type="text" id="mobile_code" class="form-control" name="phone"
-                                        placeholder="رقم الهاتف" maxlength="10" required pattern="\d{10}"
+                                        placeholder="{{ __('shop.contact_phone') }}" maxlength="10" required pattern="\d{10}"
                                         oninput="validatePhoneNumber(this)">
-                                    <small id="phone_error" style="color: red; display: none;">The phone number must be
-                                        exactly 10 digits.</small>
+                                    <small id="phone_error" style="color: red; display: none;">{{ __('shop.contact_phone_error') }}</small>
                                 </div>
                                 <!-- <div class="form-group mobile_code">
                     <input type="number" id="mobile_code" class="form-control" name="phone" placeholder="رقم الهاتف">
@@ -82,12 +81,12 @@
                                                 required></textarea>
                                         </div> -->
                                 <div class="form-group">
-                                    <textarea id="message" class="form-control" rows="3" name="message" placeholder="رسالة"
+                                    <textarea id="message" class="form-control" rows="3" name="message" placeholder="{{ __('shop.contact_message') }}"
                                         required maxlength="500"></textarea>
-                                    <small id="charCount" class="form-text text-muted">0 / 500 characters</small>
+                                    <small id="charCount" class="form-text text-muted">0 / 500 {{ __('shop.contact_chars') }}</small>
                                 </div>
                                 <button type="submit" class="btn btn-contact">
-                                    تسجيل الدخول
+                                    {{ __('shop.contact_send') }}
                                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                         width="24px" fill="#5f6368">
                                         <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"></path>
@@ -138,15 +137,14 @@
                                 </div>
 
                                 <div class="cont_info_text">
-                                    <h3>اتصل بنا الآن</h3>
-                                    <p>نحن متاحون عبر الإنترنت من الساعة 9:00 صباحًا حتى 5:00 مساءً (GMT95:45) تحدث معنا
-                                        الآن</p>
+                                    <h3>{{ __('shop.contact_call_title') }}</h3>
+                                    <p>{{ __('shop.contact_hours') }}</p>
                                     <div class="num"><a href="tel:+1-202-555-0126">0585332645 , 0599332645</a></div>
 
                                     <div class="cont_card">
 
                                         <div class="cont_info_text">
-                                            <h3>واتساب:</h3>
+                                            <h3>{{ __('shop.contact_whatsapp') }}</h3>
 
                                             <div class="num"><a href="tel:+1-202-555-0126">+972524012039 , +970592350011</a>
                                             </div>
@@ -155,7 +153,7 @@
                                     </div>
                                     <a id="call-button" href="tel:+970 0599332645" class="btn btn-call"
                                         style="display: none;">
-                                        اتصل الان
+                                        {{ __('shop.contact_call_btn') }}
                                         <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                             width="24px" fill="#5f6368">
                                             <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z">
@@ -220,12 +218,12 @@
                                     </svg>
                                 </div>
                                 <div class="cont_info_text">
-                                    <h3>بريد إلكتروني</h3>
+                                    <h3>{{ __('shop.contact_email') }}</h3>
                                     <div class="mail"><a href="mailto:stc@shaar.ps">stc@shaar.ps</a></div>
-                                    <h3>المزيد من معلومات الاستفسار</h3>
+                                    <h3>{{ __('shop.contact_more') }}</h3>
                                     <div>
-                                        <p style="display: flex; align-items: baseline;"><a href="mailto:allansh17@hotmail.com">allansh17@hotmail.com</a>&nbsp;&nbsp;- مبيعات التجزئة </p>
-                                        <p style="display: flex; align-items: baseline;"><a href="mailto:magic-washer11@hotmail.com">magic-washer11@hotmail.com</a>&nbsp;&nbsp;- البيع بالجملة</p>
+                                        <p style="display: flex; align-items: baseline;"><a href="mailto:allansh17@hotmail.com">allansh17@hotmail.com</a>&nbsp;&nbsp;- {{ __('shop.retail') }} </p>
+                                        <p style="display: flex; align-items: baseline;"><a href="mailto:magic-washer11@hotmail.com">magic-washer11@hotmail.com</a>&nbsp;&nbsp;- {{ __('shop.wholesale') }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -242,7 +240,7 @@
     <div class="contact_mp mb-5">
         <div class="container">
             <div class="contact_map_card">
-                <h2>تجدنا على خريطة جوجل</h2>
+                <h2>{{ __('shop.contact_map') }}</h2>
                 <!-- <iframe width="100%" height="460px"
                             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d96714.68291250926!2d-74.05953969406828!3d40.75468158321536!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c2588f046ee661%3A0xa0b3281fcecc08c!2sManhattan%2C%20Nowy%20Jork%2C%20Stany%20Zjednoczone!5e0!3m2!1spl!2spl!4v1672242259543!5m2!1spl!2spl"
                             allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe> -->
@@ -277,7 +275,7 @@
             // Update character count on input
             messageTextarea.addEventListener('input', function () {
                 const currentLength = messageTextarea.value.length;
-                charCount.textContent = `${currentLength} / 500 characters`;
+                charCount.textContent = `${currentLength} / 500 ` + @json(__('shop.contact_chars'));
 
                 // Optionally change color when limit is exceeded
                 if (currentLength > 500) {
@@ -306,7 +304,7 @@
                     input.setCustomValidity('');
                 } else {
                     errorMessage.style.display = 'block';
-                    input.setCustomValidity('The phone number must be exactly 10 digits.');
+                    input.setCustomValidity(@json(__('shop.contact_phone_error')));
                 }
             }
         </script>

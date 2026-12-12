@@ -16,7 +16,7 @@ class ContactController extends Controller
     // 1. Honeypot check - if filled, it's a bot
     if (!empty($request->input('website'))) {
         // Silently reject - don't let bots know they were caught
-        return redirect()->back()->with('success', 'Your message has been sent successfully!');
+        return redirect()->back()->with('success', __('shop.contact_sent'));
     }
 
     // Validate the form input
@@ -40,7 +40,7 @@ class ContactController extends Controller
     ->first();
 
     if ($recentSubmission) {
-        return redirect()->back()->with('error', 'Please wait before submitting another inquiry. You can only submit one inquiry every 15 minutes.');
+        return redirect()->back()->with('error', __('shop.contact_wait'));
     }
 
     // Save the data to the database
@@ -54,7 +54,7 @@ class ContactController extends Controller
 
         // Mail::to('smtp@mtoag.co.uk')->send(new ContactMail($contact));
 
-    return redirect()->back()->with('success', 'Your message has been sent successfully!');
+    return redirect()->back()->with('success', __('shop.contact_sent'));
 }
 
 }

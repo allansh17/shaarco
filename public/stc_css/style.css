@@ -1968,6 +1968,14 @@ textarea.form-control{
 .btn-contact svg{
     fill: #fff;
 }
+html[dir="ltr"] .cont_info_icon {
+    margin-left: 0;
+    margin-right: 20px;
+}
+html[dir="ltr"] .btn-contact svg,
+html[dir="ltr"] .btn-call svg {
+    transform: scaleX(-1);
+}
 
 /* End Contact page css */
 
