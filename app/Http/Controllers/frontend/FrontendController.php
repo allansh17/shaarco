@@ -371,7 +371,7 @@ class FrontendController extends Controller
     }
 
     $messages = [
-        'captcha.required' => 'يرجى إدخال رمز التحقق.',
+        'captcha.required' => __('shop.captcha_required'),
     ];
 
     $request->validate($rules, $messages);
@@ -379,7 +379,7 @@ class FrontendController extends Controller
     if (!$userId) {
         $captcha = app(SimpleCaptchaService::class);
         if (!$captcha->verify($request->input('captcha'))) {
-            return response()->json(['error' => 'رمز التحقق غير صحيح. يرجى المحاولة مرة أخرى.'], 422);
+            return response()->json(['error' => __('shop.captcha_wrong')], 422);
         }
     }
 
@@ -487,8 +487,8 @@ class FrontendController extends Controller
     Cookie::queue('cart', json_encode([]), 0);
 
     $successMessage = $userId
-        ? 'تم إرسال طلبك بنجاح! سنتواصل معك في أقرب وقت.'
-        : 'تم استلام طلبك بنجاح! سنتواصل معك في أقرب وقت.';
+        ? __('shop.inquiry_sent')
+        : __('shop.order_sent');
 
     session()->flash('order_placed', $successMessage);
 

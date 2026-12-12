@@ -67,8 +67,8 @@
                                 d="M11.875 16.2498V12.4998C11.875 12.334 11.8092 12.1751 11.6919 12.0579C11.5747 11.9406 11.4158 11.8748 11.25 11.8748H8.75C8.58424 11.8748 8.42527 11.9406 8.30806 12.0579C8.19085 12.1751 8.125 12.334 8.125 12.4998V16.2498C8.125 16.4156 8.05915 16.5745 7.94194 16.6917C7.82473 16.809 7.66576 16.8748 7.5 16.8748H3.75C3.58424 16.8748 3.42527 16.809 3.30806 16.6917C3.19085 16.5745 3.125 16.4156 3.125 16.2498V9.02324C3.1264 8.93674 3.14509 8.8514 3.17998 8.77224C3.21486 8.69308 3.26523 8.6217 3.32812 8.5623L9.57812 2.88261C9.69334 2.77721 9.84384 2.71875 10 2.71875C10.1562 2.71875 10.3067 2.77721 10.4219 2.88261L16.6719 8.5623C16.7348 8.6217 16.7851 8.69308 16.82 8.77224C16.8549 8.8514 16.8736 8.93674 16.875 9.02324V16.2498C16.875 16.4156 16.8092 16.5745 16.6919 16.6917C16.5747 16.809 16.4158 16.8748 16.25 16.8748H12.5C12.3342 16.8748 12.1753 16.809 12.0581 16.6917C11.9408 16.5745 11.875 16.4156 11.875 16.2498Z"
                                 stroke="#5F6C72" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
-                        بيت</a></li>
-                <li class="breadcrumb-item active" aria-current="page">بطاقة التسوق</li>
+                        {{ __('shop.cart_home') }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ __('shop.cart_title') }}</li>
             </ol>
         </nav>
     </div>
@@ -80,17 +80,17 @@
         <div class="row">
             <div class="col-md-8">
                 <div class="cart_list">
-                    <h3>بطاقة التسوق</h3>
+                    <h3>{{ __('shop.cart_title') }}</h3>
                     {{-- Cart list for logged-in customers and guests --}}
                     @if (!empty($cart))
                                 <div class="cart-items-scroll">
                                 <table class="cart-table">
                                     <thead>
                                         <tr>
-                                            <th>منتجات</th>
-                                            <th>سعر</th>
-                                            <th>كمية</th>
-                                            <th>اسم المنتج</th>
+                                            <th>{{ __('shop.cart_products') }}</th>
+                                            <th>{{ __('shop.cart_price') }}</th>
+                                            <th>{{ __('shop.cart_qty') }}</th>
+                                            <th>{{ __('shop.cart_product_name') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -164,12 +164,11 @@
                                 </table>
                                 </div>
                     @else
-                        <p>سلة التسوق فارغة.</p>
-                        <p><small>Your cart is empty.</small></p>
+                        <p>{{ __('shop.cart_empty') }}</p>
                     @endif
                     <div class="cunt_shoping">
                             <a href="{{route('products')}}">
-                                <button type="button" class="btn btn-sho">العودة إلى المتجر <svg
+                                <button type="button" class="btn btn-sho">{{ __('shop.back_to_store') }} <svg
                                         xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                         width="24px" fill="#5f6368">
                                         <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"></path>
@@ -183,10 +182,10 @@
                 <div class="col-md-4">
                     @if($totalSubTotal  > 0 || $totalAmount > 0)
                         <div class="cart_det">
-                            <h3>مجموع البطاقات</h3>
+                            <h3>{{ __('shop.cart_totals') }}</h3>
                             <div class="cart_amount">
                                 <div class="cart_am">
-                                    <p>المجموع الفرعي</p>
+                                    <p>{{ __('shop.cart_subtotal') }}</p>
                                     <h4>₪ {{ number_format($totalSubTotal, 2) }}</h4>
                                 </div>
                                 <!-- <div class="cart_am">
@@ -198,7 +197,7 @@
                                     <h4>₪ {{ number_format($tax, 2) }}</h4>
                                 </div> --}}
                                 <div class="cart_am total_am">
-                                    <p>المجموع</p>
+                                    <p>{{ __('shop.cart_total') }}</p>
                                     <h4>₪ {{ number_format($totalAmount, 2) }}</h4>
                                 </div>
                                 {{-- <a href="{{ route('enquire_now') }}">
@@ -211,7 +210,7 @@
                                 </a> --}}
                                 @if(Auth::guard('local')->check())
                                     <button type="button" class="btn btn-cart w-100" id="openInquiryModal" data-bs-toggle="modal" data-bs-target="#inquiryModal">
-                                        الاستفسار الان
+                                        {{ __('shop.inquire_now') }}
                                         <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                             width="24px" fill="#5f6368">
                                             <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"></path>
@@ -219,7 +218,7 @@
                                     </button>
                                 @else
                                     <button type="button" class="btn btn-cart w-100" id="openGuestCheckoutModal" data-bs-toggle="modal" data-bs-target="#guestCheckoutModal">
-                                        إرسال الطلب
+                                        {{ __('shop.place_order') }}
                                         <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
                                             width="24px" fill="#5f6368">
                                             <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"></path>
@@ -237,27 +236,27 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="inquiryModalLabel">استفسار</h5>
+                            <h5 class="modal-title" id="inquiryModalLabel">{{ __('shop.inquiry') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <form id="inquiryForm">
                                 @csrf
                                 <div class="mb-3">
-                                    <label for="message" class="form-label">رسالتك</label>
-                                    <textarea class="form-control" name="message" id="message" rows="4" placeholder="اكتب استفسارك هنا..."></textarea>
+                                    <label for="message" class="form-label">{{ __('shop.your_message') }}</label>
+                                    <textarea class="form-control" name="message" id="message" rows="4" placeholder="{{ __('shop.inquiry_placeholder') }}"></textarea>
                                 </div>
             
                                 <!-- Dynamic Product List with hidden fields for product_id and qty -->
                                 <div id="productList" style="display:none;"></div>
             
                                 <div class="text-end">
-                                    <button type="submit" class="btn btn-primary">حفظ</button>
+                                    <button type="submit" class="btn btn-primary">{{ __('shop.save') }}</button>
                                 </div>
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('shop.close') }}</button>
                         </div>
                     </div>
                 </div>
@@ -267,7 +266,7 @@
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="guestCheckoutModalLabel">إرسال الطلب / Place Order</h5>
+                            <h5 class="modal-title" id="guestCheckoutModalLabel">{{ __('shop.place_order') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
@@ -275,49 +274,49 @@
                                 @csrf
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
-                                        <label for="guest_first_name" class="form-label">الاسم الأول / First Name *</label>
+                                        <label for="guest_first_name" class="form-label">{{ __('shop.first_name') }} *</label>
                                         <input type="text" class="form-control" name="guest_first_name" id="guest_first_name" required>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="guest_last_name" class="form-label">اسم العائلة / Last Name *</label>
+                                        <label for="guest_last_name" class="form-label">{{ __('shop.last_name') }} *</label>
                                         <input type="text" class="form-control" name="guest_last_name" id="guest_last_name" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
-                                        <label for="guest_phone" class="form-label">رقم الهاتف / Phone *</label>
+                                        <label for="guest_phone" class="form-label">{{ __('shop.phone') }} *</label>
                                         <input type="text" class="form-control" name="guest_phone" id="guest_phone" required>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label for="guest_email" class="form-label">البريد الإلكتروني / Email</label>
+                                        <label for="guest_email" class="form-label">{{ __('shop.email') }}</label>
                                         <input type="email" class="form-control" name="guest_email" id="guest_email">
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="guest_location" class="form-label">الموقع / Location *</label>
-                                    <textarea class="form-control" name="guest_location" id="guest_location" rows="2" placeholder="المدينة، العنوان، أو أي تفاصيل للتوصيل" required></textarea>
+                                    <label for="guest_location" class="form-label">{{ __('shop.location') }} *</label>
+                                    <textarea class="form-control" name="guest_location" id="guest_location" rows="2" placeholder="{{ __('shop.location_placeholder') }}" required></textarea>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="guest_message" class="form-label">ملاحظات / Notes</label>
-                                    <textarea class="form-control" name="message" id="guest_message" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+                                    <label for="guest_message" class="form-label">{{ __('shop.notes') }}</label>
+                                    <textarea class="form-control" name="message" id="guest_message" rows="3" placeholder="{{ __('shop.notes_placeholder') }}"></textarea>
                                 </div>
                                 <div id="guestProductList" style="display:none;"></div>
                                 <div class="mb-3">
-                                    <label for="guest_captcha" class="form-label">رمز التحقق / Security code *</label>
+                                    <label for="guest_captcha" class="form-label">{{ __('shop.security_code') }} *</label>
                                     <div class="guest-captcha-box mb-2">
-                                        <img src="{{ route('guest.captcha') }}" id="guestCaptchaImage" alt="Security code">
-                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshGuestCaptcha">↻ رمز جديد</button>
+                                        <img src="{{ route('guest.captcha') }}" id="guestCaptchaImage" alt="{{ __('shop.security_code') }}">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshGuestCaptcha">↻ {{ __('shop.new_code') }}</button>
                                     </div>
-                                    <input type="text" class="form-control" name="captcha" id="guest_captcha" required autocomplete="off" placeholder="اكتب الأحرف والأرقام كما تظهر">
-                                    <small class="text-muted">Type the letters and numbers shown in the image.</small>
+                                    <input type="text" class="form-control" name="captcha" id="guest_captcha" required autocomplete="off" placeholder="{{ __('shop.captcha_placeholder') }}">
+                                    <small class="text-muted">{{ __('shop.captcha_hint') }}</small>
                                 </div>
                                 <div class="text-end">
-                                    <button type="submit" class="btn btn-primary">إرسال الطلب</button>
+                                    <button type="submit" class="btn btn-primary">{{ __('shop.place_order') }}</button>
                                 </div>
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('shop.close') }}</button>
                         </div>
                     </div>
                 </div>
@@ -574,7 +573,7 @@
                 error: function(xhr) {
                     var message = xhr.responseJSON && xhr.responseJSON.error
                         ? xhr.responseJSON.error
-                        : 'حدث خطأ. يرجى المحاولة مرة أخرى.';
+                        : @json(__('shop.error_try_again'));
                     alert(message);
                 }
             });
@@ -584,7 +583,7 @@
             e.preventDefault();
 
             if (!$('#guest_captcha').val().trim()) {
-                alert('يرجى إدخال رمز التحقق.');
+                alert(@json(__('shop.captcha_required')));
                 return;
             }
 
@@ -599,7 +598,7 @@
                     refreshGuestCaptcha();
                     var message = xhr.responseJSON && xhr.responseJSON.error
                         ? xhr.responseJSON.error
-                        : 'حدث خطأ. يرجى المحاولة مرة أخرى.';
+                        : @json(__('shop.error_try_again'));
                     if (xhr.responseJSON && xhr.responseJSON.errors) {
                         message = Object.values(xhr.responseJSON.errors).flat().join('\n');
                     }
