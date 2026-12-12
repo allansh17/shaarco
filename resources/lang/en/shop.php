@@ -34,7 +34,7 @@ return [
     'wholesale' => 'Wholesale',
     'management' => 'Management',
     'credits' => 'Developed by STC © 2018',
-    'add_to_cart' => 'Add to cart',
+    'add_to_cart' => 'Add to Cart',
     'added' => '✓ Added',
     'cart_success' => 'Product added to your cart',
     'cart_error' => 'Could not add the product. Please try again.',

@@ -348,7 +348,7 @@
                         <form class="add-to-cart-form mt-3" data-product-id="{{ $productdetails->id }}" method="POST" id="addToCartForm">
                             @csrf
                             <div class="pr_btn">
-                                <button type="submit" class="btn btn-primary btn-add-to-cart" data-default-text="أضف إلى السلة">أضف إلى السلة</button>
+                                <button type="submit" class="btn btn-primary btn-add-to-cart" data-default-text="{{ __('shop.add_to_cart') }}">{{ __('shop.add_to_cart') }}</button>
                                 <div class="input-add d-flex">
                                     <span class="input-group-btn">
                                         <button type="button" class="btn btn-default btn-number" data-type="plus" data-field="qty">

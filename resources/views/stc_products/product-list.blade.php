@@ -270,7 +270,7 @@
                                                             </button>
                                                         </span>
                                                     </div>
-                                                    <button type="submit" class="btn btn-primary mt-2 w-100 btn-add-to-cart" data-default-text="أضف إلى السلة">أضف إلى السلة</button>
+                                                    <button type="submit" class="btn btn-primary mt-2 w-100 btn-add-to-cart" data-default-text="{{ __('shop.add_to_cart') }}">{{ __('shop.add_to_cart') }}</button>
                                                 </form>
                                             @endif
                                         </div>
