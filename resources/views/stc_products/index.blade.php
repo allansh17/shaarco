@@ -63,6 +63,149 @@
             object-fit: contain !important;
         }
     }
+    @media (max-width: 767px) {
+        .offer_card {
+            padding-top: 12px;
+        }
+        .offer_card .row {
+            margin-left: -4px;
+            margin-right: -4px;
+        }
+        .offer_card .col-6 {
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+        .best-product-card {
+            height: 100%;
+            padding: 10px 8px !important;
+            margin-bottom: 0 !important;
+            border-radius: 14px !important;
+        }
+        .best-product-card > a {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .best-product-card .d-flex {
+            flex: 1;
+            flex-direction: column;
+        }
+        .best-product-card .offer_contant {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .best-product-card .imag_offer {
+            order: -1;
+            width: 100% !important;
+            height: 100px !important;
+            max-height: 100px !important;
+            margin-bottom: 8px !important;
+            padding: 0 !important;
+        }
+        .best-product-card .offer_contant {
+            width: 100%;
+        }
+        .best-product-card .best-products-title {
+            font-size: 15px !important;
+            line-height: 1.2;
+            letter-spacing: 0 !important;
+            text-shadow: none !important;
+            margin-bottom: 6px !important;
+        }
+        .best-product-card .offer_contant h2 {
+            font-size: 13px;
+            line-height: 1.35;
+            margin: 0;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .best-product-card .offer_contant p {
+            display: none;
+        }
+        .best-product-card .product_price {
+            margin-top: auto;
+            font-size: 14px;
+        }
+        .best-product-card button.btn.btn-hero {
+            margin-top: 8px;
+            padding: 6px 8px;
+            font-size: 11px;
+            line-height: 1.25;
+            width: 100%;
+            white-space: normal;
+        }
+        .best-product-card .btn-hero svg {
+            width: 14px;
+            height: 14px;
+        }
+        .product_slider {
+            padding: 16px 0 8px;
+        }
+        .product_slider .hedding_part.d-flex {
+            margin-bottom: 10px;
+        }
+        .product_slider .product_inner .row {
+            margin-left: -4px;
+            margin-right: -4px;
+        }
+        .product_slider .col-6 {
+            display: flex;
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+        .product_slider .product_card {
+            width: 100%;
+            height: 100%;
+            margin-bottom: 8px;
+            border-radius: 14px;
+        }
+        .product_slider .product_card > a {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .product_slider .product_img {
+            height: 100px;
+            max-height: 100px;
+        }
+        .product_slider .product_img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .product_slider .product_con {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 8px;
+        }
+        .product_slider .product_con h6 {
+            font-size: 11px;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .product_slider .product_con h3 {
+            font-size: 13px;
+            line-height: 1.35;
+            min-height: 0;
+            margin-bottom: 4px;
+        }
+        .product_slider .product_con h5 {
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .product_slider .product_price {
+            font-size: 14px;
+            margin-top: auto;
+        }
+    }
     /* Newly Arrived section border with fancy effect */
     .product_slider {
         border: 2px solid #e0e6f7;
@@ -318,7 +461,7 @@
     <div class="container">
         <div class="row">
             @foreach ($mostproducts as $product)
-                <div class="col-md-6">
+                <div class="col-6">
 
                     <div class="offer_card_inner best-product-card" style="border: 2px solid #3887CD; border-radius: 18px; box-shadow: 0 2px 12px #3887cd22; padding: 24px; margin-bottom: 24px;">
 
@@ -328,6 +471,13 @@
                                 <div class="offer_contant">
                                     <h5 class="best-products-title" style="font-size: 2.2rem; font-weight: bold; color: #3887CD; letter-spacing: 1px; text-shadow: 1px 1px 8px #e3eaff; margin-bottom: 18px;">{{ __('shop.most_sold') }}</h5>
                                     <h2>{{$product->name}}</h2>
+                                    @if(Auth::guard('local')->check() && Auth::guard('local')->user()->user_type == "loyal")
+                                        <div class="product_price">{{$product->loyal_price}}</div>
+                                    @elseif(Auth::guard('local')->check() && Auth::guard('local')->user()->user_type == "wholesaler")
+                                        <div class="product_price">{{$product->wholesaler_price}}</div>
+                                    @else
+                                        <div class="product_price">{{$product->normal_price}}</div>
+                                    @endif
                                     <p>{!! $product->full_description !!}</p>
 
                                     <button type="button" class="btn btn-hero" id="btnn">المزيد من المعلومات <svg
