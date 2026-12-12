@@ -90,7 +90,7 @@
                                     </div>
                                     <div class="slider_btn_hero">
                                         <a href="{{route('products')}}">
-                                            <button type="button" class="btn btn-hero" id="btnn">المزيد من المعلومات
+                                            <button type="button" class="btn btn-hero" id="btnn">{{ __('shop.more_info') }}
                                                 <svg xmlns="http://www.w3.org/2000/svg" height="24px"
                                                     viewBox="0 -960 960 960" width="24px" fill="#5f6368">
                                                     <path
@@ -134,7 +134,7 @@
 <div class="brands_section">
     <div class="container">
         <div class="hedding_part">
-            <h2>أبرز التصنيفات</h2>
+            <h2>{{ __('shop.featured_categories') }}</h2>
         </div>
         
         <!-- Brand Navigation Container -->
@@ -199,9 +199,9 @@
 <div class="product_slider">
     <div class="container">
         <div class="hedding_part d-flex">
-            <h2>الوافدون الجدد</h2>
+            <h2>{{ __('shop.newly_arrived') }}</h2>
             <div class="btn_all">
-                <a href="{{route('products')}}">عرض الكل <svg width="21" height="20" viewBox="0 0 21 20" fill="none"
+                <a href="{{route('products')}}">{{ __('shop.show_all') }} <svg width="21" height="20" viewBox="0 0 21 20" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
                         <path d="M17.375 10H3.625" stroke="#3887CD" stroke-width="1.5" stroke-linecap="round"
                             stroke-linejoin="round" />
@@ -314,7 +314,7 @@
                             <div class="d-flex">
 
                                 <div class="offer_contant">
-                                    <h5 class="best-products-title" style="font-size: 2.2rem; font-weight: bold; color: #3887CD; letter-spacing: 1px; text-shadow: 1px 1px 8px #e3eaff; margin-bottom: 18px;">أفضل المنتجات</h5>
+                                    <h5 class="best-products-title" style="font-size: 2.2rem; font-weight: bold; color: #3887CD; letter-spacing: 1px; text-shadow: 1px 1px 8px #e3eaff; margin-bottom: 18px;">{{ __('shop.most_sold') }}</h5>
                                     <h2>{{$product->name}}</h2>
                                     <p>{!! $product->full_description !!}</p>
 
@@ -403,8 +403,8 @@
                     </svg>
                 </div>
                 <div class="feature_text">
-                    <h4>دعم 24/7</h4>
-                    <p>الاتصال المباشر/الرسالة</p>
+                    <h4>{{ __('shop.support_247') }}</h4>
+                    <p>{{ __('shop.support_call') }}</p>
                     <p>00970592350011</p>
                     <p>00972524012039</p>
                 </div>
@@ -426,9 +426,11 @@
 
                 </div>
                 <div class="feature_text">
-                    <h4>الدفع الآمن</h4>
-                    <p>أموالك في أمان</p>
-                    <p>الدفع باستخدام الفيزا أو الدفع عند الاستلام</p>
+                    <h4>{{ __('shop.safe_payment') }}</h4>
+                    <p>{{ __('shop.money_safe') }}</p>
+                    @if(__('shop.pay_visa_cash') !== '')
+                    <p>{{ __('shop.pay_visa_cash') }}</p>
+                    @endif
                 </div>
             </div>
 
@@ -452,9 +454,11 @@
 
                 </div>
                 <div class="feature_text">
-                    <h4>إرجاع خلال 24 ساعة</h4>
-                    <p>ضمان استرداد الأموال بنسبة 100%</p>
-                    <p>أفضل الجودة والضمان</p>
+                    <h4>{{ __('shop.refund_24') }}</h4>
+                    <p>{{ __('shop.refund_guarantee') }}</p>
+                    @if(__('shop.refund_quality') !== '')
+                    <p>{{ __('shop.refund_quality') }}</p>
+                    @endif
                 </div>
             </div>
 
@@ -474,8 +478,8 @@
 
                 </div>
                 <div class="feature_text">
-                    <h4>أسرع توصيل</h4>
-                    <p>التوصيل خلال 24 ساعة</p>
+                    <h4>{{ __('shop.fast_delivery') }}</h4>
+                    <p>{{ __('shop.delivery_24') }}</p>
                 </div>
             </div>
 

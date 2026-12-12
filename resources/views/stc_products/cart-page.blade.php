@@ -150,7 +150,7 @@
                                                                                 alt="{{ $item['name'] }}"
                                                                                 class="cart-product-thumb">
                                                                         @else
-                                                                            <img src="{{ asset('stc_css/images/Logo.svg') }}"
+                                                                            <img src="{{ asset('stc_css/images/shaarco-logo.png') }}"
                                                                                 alt=""
                                                                                 class="cart-product-thumb">
                                                                         @endif

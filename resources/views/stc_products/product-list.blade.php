@@ -364,8 +364,8 @@
                         </svg>
                     </div>
                     <div class="feature_text">
-                        <h4>دعم 24/7</h4>
-                        <p>الاتصال المباشر/الرسالة</p>
+                        <h4>{{ __('shop.support_247') }}</h4>
+                        <p>{{ __('shop.support_call') }}</p>
                     </div>
                 </div>
 
@@ -385,8 +385,8 @@
 
                     </div>
                     <div class="feature_text">
-                        <h4>الدفع الآمن</h4>
-                        <p>أموالك في أمان</p>
+                        <h4>{{ __('shop.safe_payment') }}</h4>
+                        <p>{{ __('shop.money_safe') }}</p>
                     </div>
                 </div>
 
@@ -410,8 +410,8 @@
 
                     </div>
                     <div class="feature_text">
-                        <h4>إرجاع خلال 24 ساعة</h4>
-                        <p>ضمان استرداد الأموال بنسبة 100%</p>
+                        <h4>{{ __('shop.refund_24') }}</h4>
+                        <p>{{ __('shop.refund_guarantee') }}</p>
                     </div>
                 </div>
 
@@ -431,8 +431,8 @@
 
                     </div>
                     <div class="feature_text">
-                        <h4>أسرع توصيل</h4>
-                        <p>التوصيل خلال 24 ساعة</p>
+                        <h4>{{ __('shop.fast_delivery') }}</h4>
+                        <p>{{ __('shop.delivery_24') }}</p>
                     </div>
                 </div>
 

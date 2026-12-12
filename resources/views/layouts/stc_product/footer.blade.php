@@ -37,7 +37,7 @@
                 <div class="footer_about">
                     <div class="logo_footer">
                         <a href="{{ route('index') }}">
-                            <img src="{{ asset('stc_css/images/Logo.svg') }}" alt="logo">
+                            <img src="{{ asset('stc_css/images/shaarco-logo.png') }}?v={{ filemtime(public_path('stc_css/images/shaarco-logo.png')) }}" alt="ShaarCo">
                         </a>
                     </div>
                     <p>{{ __('shop.support_label') }}</p>

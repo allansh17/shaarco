@@ -16,7 +16,7 @@
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{asset('stc_css/images/Logo.svg')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{asset('stc_css/images/shaarco-logo.png')}}?v={{ filemtime(public_path('stc_css/images/shaarco-logo.png')) }}">
 
 
     <!-- font-awesome -->
@@ -400,7 +400,7 @@
                 <div class="Cart-part d-flex justify-content-between align-items-center">
                     <div class="logo">
                         <a href="{{route('index')}}">
-                            <img src="{{asset('stc_css/images/Logo.svg')}}" alt="logo">
+                            <img src="{{asset('stc_css/images/shaarco-logo.png')}}?v={{ filemtime(public_path('stc_css/images/shaarco-logo.png')) }}" alt="ShaarCo">
                         </a>
                     </div>
 
