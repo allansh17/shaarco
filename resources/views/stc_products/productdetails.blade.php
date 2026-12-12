@@ -59,6 +59,34 @@
         width: 100%;
         height: 60vh;
     }
+
+    .product_video {
+        margin-top: 16px;
+    }
+
+    .product_video p {
+        margin: 0 0 8px;
+        font-weight: 600;
+        color: #1b6392;
+    }
+
+    .product_video_frame {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%;
+        background: #111;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .product_video_frame iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
 .out-of-stock img {
     background-color: red;
     opacity: 0.5; /* Image transparency */
@@ -254,7 +282,22 @@
                                 </li>
                             @endforeach
                         </ul>
-                        
+
+                        @php
+                            $youtubeId = null;
+                            $youtubeUrl = trim((string) ($productdetails->youtube_url ?? ''));
+                            if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $youtubeUrl, $youtubeMatch)) {
+                                $youtubeId = $youtubeMatch[1];
+                            }
+                        @endphp
+                        @if($youtubeId)
+                            <div class="product_video">
+                                <p>{{ __('shop.product_video') }}</p>
+                                <div class="product_video_frame">
+                                    <iframe src="https://www.youtube.com/embed/{{ $youtubeId }}" title="{{ __('shop.product_video') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+                                </div>
+                            </div>
+                        @endif
                         
                     </div>
                 </div>
@@ -325,7 +368,15 @@
                         <form class="add-to-cart-form mt-3" data-product-id="{{ $productdetails->id }}" method="POST" id="addToCartForm">
                             @csrf
                             <div class="pr_btn">
-                                <button type="submit" class="btn btn-primary btn-add-to-cart" data-default-text="{{ __('shop.add_to_cart') }}">{{ __('shop.add_to_cart') }}</button>
+                                <div class="pr_buy">
+                                    <button type="submit" class="btn btn-primary btn-add-to-cart" data-default-text="{{ __('shop.add_to_cart') }}">{{ __('shop.add_to_cart') }}</button>
+                                    <div class="product_wa">
+                                        @include('stc_products.partials.whatsapp-product', [
+                                            'name' => $productdetails->name,
+                                            'url' => route('productdetails', $productdetails->id),
+                                        ])
+                                    </div>
+                                </div>
                                 <div class="input-add d-flex">
                                     <span class="input-group-btn">
                                         <button type="button" class="btn btn-default btn-number" data-type="plus" data-field="qty">
@@ -348,14 +399,13 @@
                         <div class="mt-4" style="color: red; font-weight: bold; font-size: 1.5rem;">
                             نفد من المخزون
                         </div>
+                        <div class="product_wa">
+                            @include('stc_products.partials.whatsapp-product', [
+                                'name' => $productdetails->name,
+                                'url' => route('productdetails', $productdetails->id),
+                            ])
+                        </div>
                     @endif
-
-                    <div class="product_wa">
-                        @include('stc_products.partials.whatsapp-product', [
-                            'name' => $productdetails->name,
-                            'url' => route('productdetails', $productdetails->id),
-                        ])
-                    </div>
 
                     <div class="warrent_images d-flex mt-3">
                         @if(isset($productdetails->warranty) && $productdetails->warranty > 0)

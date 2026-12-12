@@ -381,6 +381,12 @@ public function searchproduct(Request $request)
             return json_encode($res);
         }
 
+        $youtubeUrl = $this->normalizeYoutubeUrl($request->input('youtube_url'));
+        if ($youtubeUrl === false) {
+            $res = array('code' => 201, 'msg' => 'Paste a YouTube link, like https://www.youtube.com/watch?v=abc123');
+            return json_encode($res);
+        }
+
         if (isset($request->id) && $request->id > 0) {
             //update
             // print_r(111);die;
@@ -423,6 +429,7 @@ public function searchproduct(Request $request)
             $item->warranty = $request->warranty;
             $item->full_description = $request->description;
             $item->overview = $request->overview;
+            $item->youtube_url = $youtubeUrl;
             $item->summary = $request->summary;
             
              $item->best_seller = $request->best_seller ?? 0;
@@ -570,6 +577,7 @@ public function searchproduct(Request $request)
             $item->warranty = $request->warranty;
             $item->full_description = $request->description;
             $item->overview = $request->overview;
+            $item->youtube_url = $youtubeUrl;
          
             $item->summary = $request->summary;
             $item->best_seller = $request->best_seller ?? 0;
@@ -669,7 +677,25 @@ public function searchproduct(Request $request)
     } 
     //get by id
 
-public function getCategoriesByBrand(Request $request)
+    private function normalizeYoutubeUrl($value)
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('/^[A-Za-z0-9_-]{11}$/', $value)) {
+            return 'https://www.youtube.com/watch?v=' . $value;
+        }
+
+        if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $value, $matches)) {
+            return 'https://www.youtube.com/watch?v=' . $matches[1];
+        }
+
+        return false;
+    }
+
+    public function getCategoriesByBrand(Request $request)
 {
     $brand_id = $request->brand_id;
 

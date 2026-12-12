@@ -1537,6 +1537,40 @@ ul#lightSlider {
     align-items: center;
 }
 
+.product_details .pr_btn {
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.product_details .pr_buy {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.product_details .pr_buy .btn-add-to-cart,
+.product_details .pr_buy a.btn-whatsapp {
+    width: 100%;
+    margin-top: 0;
+}
+
+.product_details .pr_buy .product_wa,
+.product_details .product_de_text > .product_wa {
+    padding: 0;
+}
+
+.product_details .product_de_text > .product_wa a.btn-whatsapp {
+    width: auto;
+    display: inline-flex;
+    margin-top: 12px;
+}
+
+.product_details .input-add {
+    margin-right: 0;
+    margin-left: 0;
+}
+
 .input-add input.form-control.input-number {
     max-width: 70px;
     text-align: center;

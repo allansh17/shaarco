@@ -174,6 +174,13 @@
                                 </div>
                             </div>
                             <div class="col-sm-12 mt-2">
+                                <label class="form-label" for="youtube_url">YouTube video link</label>
+                                <input type="text" class="form-control" id="youtube_url" name="youtube_url"
+                                    placeholder="https://www.youtube.com/watch?v=..."
+                                    value="{{ isset($product_detail) ? $product_detail->youtube_url : '' }}">
+                                <small>Paste the link from YouTube. Leave this empty if the product has no video. Public or Unlisted both work. Private does not.</small>
+                            </div>
+                            <div class="col-sm-12 mt-2">
                                 <label class="form-label" for="ecommerce-product-name">Product Image<span
                                         class="text-danger">*</span></label>
                                 <input type="file" class="form-control" id="product_intro_image"
