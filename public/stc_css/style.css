@@ -873,6 +873,14 @@ button.btn.btn-hero svg{
 .product_con {
     padding: 14px;
 }
+.product_card_actions {
+    padding-top: 0;
+}
+.product_card .input-add {
+    justify-content: center;
+    margin-left: 0;
+    margin-right: 0;
+}
 .product_wa {
     padding: 0 14px 14px;
 }

@@ -251,30 +251,31 @@
                                             @else
                                                 <div class="product_price">{{ $product->normal_price }}</div>
                                             @endif
-
-                                            @if($product->stock_status == 0)
-                                                <div class="text-danger mt-2">نفد من المخزون</div>
-                                            @else
-                                                <form class="add-to-cart-form mt-2" data-product-id="{{ $product->id }}">
-                                                    @csrf
-                                                    <div class="input-add d-flex">
-                                                        <span class="input-group-btn">
-                                                            <button type="button" class="btn btn-default btn-number" data-type="minus" data-field="qty" disabled="disabled">
-                                                                <span class="glyphicon glyphicon-minus">-</span>
-                                                            </button>
-                                                        </span>
-                                                        <input type="text" name="qty" class="form-control input-number" value="1" min="1" max="10">
-                                                        <span class="input-group-btn">
-                                                            <button type="button" class="btn btn-default btn-number" data-type="plus" data-field="qty">
-                                                                <span class="glyphicon glyphicon-plus">+</span>
-                                                            </button>
-                                                        </span>
-                                                    </div>
-                                                    <button type="submit" class="btn btn-primary mt-2 w-100 btn-add-to-cart" data-default-text="{{ __('shop.add_to_cart') }}">{{ __('shop.add_to_cart') }}</button>
-                                                </form>
-                                            @endif
                                         </div>
                                     </a>
+                                    <div class="product_con product_card_actions">
+                                        @if($product->stock_status == 0)
+                                            <div class="text-danger mt-2">نفد من المخزون</div>
+                                        @else
+                                            <form class="add-to-cart-form mt-2" data-product-id="{{ $product->id }}">
+                                                @csrf
+                                                <div class="input-add d-flex">
+                                                    <span class="input-group-btn">
+                                                        <button type="button" class="btn btn-default btn-number" data-type="minus" data-field="qty" disabled="disabled">
+                                                            <span class="glyphicon glyphicon-minus">-</span>
+                                                        </button>
+                                                    </span>
+                                                    <input type="text" name="qty" class="form-control input-number" value="1" min="1" max="10">
+                                                    <span class="input-group-btn">
+                                                        <button type="button" class="btn btn-default btn-number" data-type="plus" data-field="qty">
+                                                            <span class="glyphicon glyphicon-plus">+</span>
+                                                        </button>
+                                                    </span>
+                                                </div>
+                                                <button type="submit" class="btn btn-primary mt-2 w-100 btn-add-to-cart" data-default-text="{{ __('shop.add_to_cart') }}">{{ __('shop.add_to_cart') }}</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                     <div class="product_wa">
                                         @include('stc_products.partials.whatsapp-product', [
                                             'name' => $product->name,
@@ -721,6 +722,7 @@
             // Handle quantity buttons
             $(".btn-number").click(function(e) {
                 e.preventDefault();
+                e.stopPropagation();
                 
                 let button = $(this);
                 let type = button.attr("data-type");
