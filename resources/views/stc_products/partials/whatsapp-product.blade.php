@@ -1,7 +1,9 @@
 @php
     $waText = __('shop.whatsapp_inquire') . "\n" . ($name ?? '');
     if (!empty($url)) {
-        $waText .= "\n" . $url;
+        // WhatsApp keeps the old picture for a link it already saw.
+        $shareUrl = $url . (str_contains($url, '?') ? '&' : '?') . 'share=1';
+        $waText .= "\n" . $shareUrl;
     }
     $waHref = 'https://wa.me/970592340012?text=' . rawurlencode($waText);
 @endphp

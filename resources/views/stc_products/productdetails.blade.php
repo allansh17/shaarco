@@ -9,18 +9,24 @@
 <meta property="og:description" content="{{ Str::limit(strip_tags($productdetails->overview ?? $productdetails->full_description ?? $productdetails->name), 200) }}">
 @php
     if ($productdetails->product_image) {
-        $ogImage = asset('uploads/product/product_image/' . $productdetails->product_image);
+        $shareImage = \App\Support\ProductShareImage::fromPublicFile('uploads/product/product_image/' . $productdetails->product_image);
     } elseif ($productImages->isNotEmpty()) {
         $firstImage = $productImages->firstWhere(fn($i) => $i->list_image && !str_ends_with(strtolower($i->list_image ?? ''), '.mp4'));
-        $ogImage = $firstImage ? asset('uploads/product/listing_images/' . $firstImage->list_image) : asset('stc_css/images/shaarco-logo.png');
+        $shareImage = $firstImage
+            ? \App\Support\ProductShareImage::fromPublicFile('uploads/product/listing_images/' . $firstImage->list_image)
+            : \App\Support\ProductShareImage::fromPublicFile('stc_css/images/shaarco-logo.png');
     } else {
-        $ogImage = asset('stc_css/images/shaarco-logo.png');
+        $shareImage = \App\Support\ProductShareImage::fromPublicFile('stc_css/images/shaarco-logo.png');
     }
-    // Facebook requires absolute URLs for og:image
-    $ogImageAbsolute = str_starts_with($ogImage, 'http') ? $ogImage : url($ogImage);
+    $ogImageAbsolute = $shareImage['url'];
 @endphp
 <meta property="og:image" content="{{ $ogImageAbsolute }}">
 <meta property="og:image:secure_url" content="{{ $ogImageAbsolute }}">
+@if(!empty($shareImage['width']) && !empty($shareImage['height']))
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="{{ $shareImage['width'] }}">
+<meta property="og:image:height" content="{{ $shareImage['height'] }}">
+@endif
 <meta property="og:site_name" content="شعاركو للمعدات الصناعية">
 <meta property="product:price:amount" content="{{ $productdetails->normal_price ?? $productdetails->loyal_price ?? '' }}">
 <meta property="product:price:currency" content="ILS">
