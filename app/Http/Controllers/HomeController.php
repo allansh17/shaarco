@@ -115,6 +115,8 @@ class HomeController extends Controller
             ->leftJoin('brands', 'products.brands', '=', 'brands.id')
             ->select('products.*', 'brands.name as brands_name', 'category.name as category_name')
             ->where('products.id', $id) // Filter by product ID
+            ->where('products.status', '1')
+            ->whereNull('products.deleted_at')
             ->first(); // Get the first matching record
             // dd($productdetails);
             // $productColors = DB::table('colors')
@@ -141,6 +143,7 @@ class HomeController extends Controller
         // $productss = Product::orderBy('created_at', 'desc')->limit(4)->get();
         $productss = Product::select('products.*', 'category.name as category_name')
                     ->join('category', 'category.id', '=', 'products.category_id')
+                    ->where('products.status', '1')
                     ->orderBy('products.created_at', 'desc')
                     ->limit(4)
                     ->get();
@@ -219,6 +222,7 @@ class HomeController extends Controller
 
     // Define the base query for products
     $productsQuery = Product::with(['category', 'subcategory', 'brands'])
+        ->where('status', '1')
         ->whereNull('deleted_at');
 
     // Search Query - Require ALL words to appear in product name or code
@@ -455,6 +459,7 @@ public function getproducts($id, Request $request)
                  DB::raw('GROUP_CONCAT(DISTINCT subcategory.name) as subcategory_names'),
                  'brands.name as brand_name')
         ->where('products.brands', $id) // Brand-wise filtering
+        ->where('products.status', '1')
         ->whereNull('products.deleted_at')
         ->groupBy('products.id');
 

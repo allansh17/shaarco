@@ -80,17 +80,20 @@ public function searchproduct(Request $request)
 
         // Search products where ALL words appear in the product name
         // This ensures all search words are actually in the product name itself
-        $products = Product::where(function ($q) use ($words) {
+        $products = Product::where('status', '1')
+        ->where(function ($q) use ($words) {
             // Require ALL words to appear in the product name
-            foreach ($words as $word) {
-                $q->where('name', 'like', "%{$word}%");
-            }
-        })
-        // Also include products where all words appear in code
-        ->orWhere(function ($q) use ($words) {
-            foreach ($words as $word) {
-                $q->where('code', 'like', "%{$word}%");
-            }
+            $q->where(function ($nameQuery) use ($words) {
+                foreach ($words as $word) {
+                    $nameQuery->where('name', 'like', "%{$word}%");
+                }
+            })
+            // Also include products where all words appear in code
+            ->orWhere(function ($codeQuery) use ($words) {
+                foreach ($words as $word) {
+                    $codeQuery->where('code', 'like', "%{$word}%");
+                }
+            });
         })
         ->get();
 
@@ -613,6 +616,7 @@ public function searchproduct(Request $request)
             
             // Show a new product first until it is dragged into place.
             $item->sort_order = 0;
+            $item->status = '1';
 
             $item->save();
 

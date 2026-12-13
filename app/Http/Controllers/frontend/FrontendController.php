@@ -96,7 +96,7 @@ class FrontendController extends Controller
     {
         $product = Product::find($productId);
 
-        if (!$product || $product->stock_status == 0) {
+        if (!$product || (string) $product->status !== '1' || $product->stock_status == 0) {
             return redirect()->back()->with('error', 'This product is out of stock and cannot be added to the cart.');
         }
 
