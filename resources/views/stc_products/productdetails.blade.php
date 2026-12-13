@@ -498,7 +498,7 @@
 <div class="product_slider light_bg_rel mt-5">
     <div class="container">
         <div class="hedding_part d-flex">
-            <h2>المنتجات ذات الصلة</h2>
+            <h2>{{ __('shop.similar_products') }}</h2>
 
         </div>
 

@@ -897,6 +897,13 @@ a.btn-whatsapp:hover {
 }
 .best-product-card .product_wa {
     padding: 0;
+    display: flex;
+}
+.best-product-card .product_wa a.btn-whatsapp {
+    width: auto;
+    display: inline-flex;
+    margin-top: 12px;
+    padding: 8px 16px;
 }
 .product_con h6 {
     font-size: 14px;

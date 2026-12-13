@@ -17,6 +17,7 @@ return [
     'newly_arrived' => 'Newly Arrived',
     'show_all' => 'Show All',
     'most_sold' => 'Most Sold',
+    'similar_products' => 'Similar Products',
     'more_info' => 'More information',
     'support_247' => '24/7 Support',
     'support_call' => 'Call Directly/WhatsApp',
