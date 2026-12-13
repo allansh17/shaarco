@@ -3,7 +3,7 @@
     if (!empty($url)) {
         $waText .= "\n" . $url;
     }
-    $waHref = 'https://wa.me/972585332645?text=' . rawurlencode($waText);
+    $waHref = 'https://wa.me/970592340012?text=' . rawurlencode($waText);
 @endphp
 <a class="btn-whatsapp" href="{{ $waHref }}" target="_blank" rel="noopener">
     <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
