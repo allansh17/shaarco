@@ -108,7 +108,7 @@
             </a>
         </li>
 
-        <li class="menu-item {{ request()->is('product') || request()->is('product/create') || request()->is('product/edit/*') ? 'active' : '' }}">
+        <li class="menu-item {{ request()->is('product') || request()->is('product/create') || request()->is('product/edit/*') || request()->is('product/arrange') ? 'active' : '' }}">
             <a href="/product" class="menu-link">
                 <i class='menu-icon bx bx-camera'></i>
                 <div>Product Management</div>

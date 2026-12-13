@@ -189,6 +189,8 @@ Route::group(['middleware' => 'auth'], function () {
     // Route for handling product management start ----sarwan 
     Route::get('product', [ProductController::class, 'index']);
     Route::get('product/list', [ProductController::class, 'index']);
+    Route::get('product/arrange', [ProductController::class, 'arrange'])->name('product.arrange');
+    Route::post('product/arrange', [ProductController::class, 'saveArrange'])->name('product.arrange.save');
     Route::post('product/store', [ProductController::class, 'store']);
     Route::get('product/img_remove', [ProductController::class, 'img_remove']);
     Route::get('product/slider_img_remove', [ProductController::class, 'slider_img_remove']);

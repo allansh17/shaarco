@@ -611,7 +611,8 @@ public function searchproduct(Request $request)
             //     // ImageResize($file_name, $destination_path, 'small', 500, 500);
             // }
             
-            // $item->updated_by_id = Auth::user()->id;
+            // Show a new product first until it is dragged into place.
+            $item->sort_order = 0;
 
             $item->save();
 
@@ -954,6 +955,77 @@ public function getProductsByCategory(Request $request)
             $res = array('code' => 201, 'msg' => 'Something went wrong! Try again' . $e);
         }
         return json_encode($res);
+    }
+
+    public function arrange()
+    {
+        $products = Product::orderBy('sort_order', 'asc')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->get(['id', 'name', 'code', 'product_image', 'status', 'stock_status', 'sort_order']);
+
+        $items = $products->map(function ($product) {
+            $extension = strtolower(pathinfo((string) $product->product_image, PATHINFO_EXTENSION));
+            $image = '';
+            if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+                $image = asset('uploads/product/product_image/' . $product->product_image);
+            }
+
+            return [
+                'id' => $product->id,
+                'name' => $product->name,
+                'code' => $product->code,
+                'image' => $image,
+                'active' => (string) $product->status === '1',
+                'in_stock' => (string) $product->stock_status === '1',
+            ];
+        })->values();
+
+        return view('content/product/arrange', ['products' => $items]);
+    }
+
+    public function saveArrange(Request $request)
+    {
+        $order = $request->input('order', []);
+        if (!is_array($order) || count($order) === 0) {
+            return response()->json(['code' => 201, 'msg' => 'Nothing to save.']);
+        }
+
+        $ids = array_map('intval', $order);
+        if (in_array(0, $ids, true) || count($ids) !== count(array_unique($ids))) {
+            return response()->json(['code' => 201, 'msg' => 'That list does not look right. Refresh the page and try again.']);
+        }
+
+        $existing = Product::pluck('id')->map(function ($id) {
+            return (int) $id;
+        })->all();
+        sort($existing);
+        $sent = $ids;
+        sort($sent);
+
+        if ($existing !== $sent) {
+            return response()->json(['code' => 201, 'msg' => 'The product list changed. Refresh the page and try again.']);
+        }
+
+        DB::transaction(function () use ($ids) {
+            foreach (array_chunk($ids, 200) as $chunkIndex => $chunk) {
+                $cases = [];
+                $bindings = [];
+                foreach ($chunk as $offset => $id) {
+                    $cases[] = 'WHEN ? THEN ?';
+                    $bindings[] = $id;
+                    $bindings[] = ($chunkIndex * 200) + $offset + 1;
+                }
+                $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+                $bindings = array_merge($bindings, $chunk);
+                DB::update(
+                    'UPDATE products SET sort_order = CASE id ' . implode(' ', $cases) . ' END WHERE id IN (' . $placeholders . ') AND deleted_at IS NULL',
+                    $bindings
+                );
+            }
+        });
+
+        return response()->json(['code' => 200, 'msg' => 'Saved. The shop now shows products in this order.']);
     }
 
 }

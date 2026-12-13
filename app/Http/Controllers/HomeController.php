@@ -296,8 +296,8 @@ class HomeController extends Controller
         $productsQuery->whereIn('brands', $selectedBrands);
     }
 
-    // Sort by newest first
-    $productsQuery->orderBy('created_at', 'desc');
+    // Custom order from the admin arrange screen. New products use 0 until they are placed.
+    $productsQuery->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->orderBy('id', 'desc');
 
     // Paginate Products (24 Per Page)
     $allProducts = $productsQuery->paginate(24);
@@ -494,8 +494,8 @@ public function getproducts($id, Request $request)
         });
     }
 
-    // 🟢 **Sort by newest first**
-    $productsQuery->orderBy('created_at', 'desc');
+    // Custom order from the admin arrange screen. New products use 0 until they are placed.
+    $productsQuery->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->orderBy('id', 'desc');
 
     // 🟢 **Paginate the Products**
     $allProducts = $productsQuery->paginate(9);

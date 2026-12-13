@@ -124,6 +124,10 @@
                                 <i class="bx bx-reset"></i>
                             </button>
                             <div class="dt-buttons">
+                                <a href="{{ route('product.arrange') }}" class="dt-button btn btn-outline-primary me-2">
+                                    <i class="bx bx-sort me-0 me-sm-2"></i>
+                                    <span class="d-none d-sm-inline-block">Arrange order</span>
+                                </a>
                                 <a href="/product/create" class="dt-button add-new btn btn-primary" onclick="addItem()">
                                     <i class="bx bx-plus me-0 me-sm-2"></i>
                                     <span class="d-none d-sm-inline-block">
