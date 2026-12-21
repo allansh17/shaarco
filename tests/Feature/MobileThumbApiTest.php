@@ -57,6 +57,12 @@ class MobileThumbApiTest extends TestCase
             @unlink($junk);
         }
 
+        $jfif = $this->uploadsRoot . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, 'product/listing_images/mobile-thumb-fixture.jfif');
+        if (is_file($jfif)) {
+            @unlink($jfif);
+        }
+
         File::deleteDirectory(storage_path('app/mobile-thumbs'));
 
         parent::tearDown();
@@ -143,6 +149,55 @@ class MobileThumbApiTest extends TestCase
         $this->assertSame('image/jpeg', $response->headers->get('Content-Type'));
     }
 
+    public function test_thumbnail_endpoint_is_not_api_rate_limited()
+    {
+        // Live bug: api group throttle:60,1 returned X-RateLimit-Limit: 60 and
+        // 429 after ~60 thumbnail downloads during mobile offline sync.
+        $first = $this->get('/api/mobile/thumb/' . $this->fixtureRelative);
+        $first->assertOk();
+        $this->assertNull(
+            $first->headers->get('X-RateLimit-Limit'),
+            'Thumb endpoint must not send X-RateLimit-Limit from the api group'
+        );
+
+        $lastStatus = null;
+        for ($i = 0; $i < 65; $i++) {
+            $response = $this->get('/api/mobile/thumb/' . $this->fixtureRelative);
+            $lastStatus = $response->getStatusCode();
+            $this->assertNotSame(
+                429,
+                $lastStatus,
+                'Thumb endpoint must not return 429 after request #' . ($i + 1)
+            );
+            $this->assertNull(
+                $response->headers->get('X-RateLimit-Limit'),
+                'Thumb endpoint must not advertise the api group 60/min limit'
+            );
+        }
+
+        $this->assertSame(200, $lastStatus);
+    }
+
+    public function test_thumbnail_endpoint_accepts_jfif_as_jpeg()
+    {
+        $relative = 'product/listing_images/mobile-thumb-fixture.jfif';
+        $absolute = $this->uploadsRoot . DIRECTORY_SEPARATOR
+            . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+
+        if (!is_dir(dirname($absolute))) {
+            File::makeDirectory(dirname($absolute), 0755, true);
+        }
+        $this->writeJpegFixture($absolute);
+
+        $service = app(MobileThumbService::class);
+        $this->assertSame(realpath($absolute), $service->resolveSourcePath($relative));
+        $this->assertSame('image/jpeg', $service->guessMime($absolute));
+
+        $response = $this->get('/api/mobile/thumb/' . $relative);
+        $response->assertOk();
+        $this->assertSame('image/jpeg', $response->headers->get('Content-Type'));
+    }
+
     /**
      * Write a large-ish PNG with transparency so the JPEG shrink is measurable.
      */
@@ -163,5 +218,22 @@ class MobileThumbApiTest extends TestCase
 
         $this->assertTrue(is_file($path));
         $this->assertGreaterThan(10000, filesize($path));
+    }
+
+    /**
+     * Write a small JPEG saved with a .jfif extension (live gallery files use this).
+     */
+    protected function writeJpegFixture(string $path): void
+    {
+        $img = imagecreatetruecolor(120, 80);
+        $bg = imagecolorallocate($img, 240, 240, 240);
+        $fg = imagecolorallocate($img, 30, 90, 160);
+        imagefilledrectangle($img, 0, 0, 120, 80, $bg);
+        imagefilledellipse($img, 60, 40, 70, 50, $fg);
+        imagejpeg($img, $path, 90);
+        imagedestroy($img);
+
+        $this->assertTrue(is_file($path));
+        $this->assertStringEndsWith('.jfif', $path);
     }
 }
