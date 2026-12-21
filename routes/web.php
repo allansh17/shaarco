@@ -58,10 +58,6 @@ use App\Http\Controllers\Admin\Report\ReportCustomerController;
  */
 
 
-Route::get('/phpinfo', function () {
-    return phpinfo();
-});
-
 Route::post('/update-status', [InquiryController::class, 'updateStatus'])->name('update.status');
 
 // web.php
@@ -107,9 +103,6 @@ Route::get('/searchproduct', [ProductController::class, 'searchproduct'])->name(
 
 
 // Route::get('/stc_products/index', [HomeController::class, 'index']);
-Route::get('callartisan', function () {
-    Artisan::call('passport:install');
-});
 
 
 // Route::get('user/login', [UserloginController::class, 'user_login'])->name('user_login');
