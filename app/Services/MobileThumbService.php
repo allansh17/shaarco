@@ -9,7 +9,7 @@ class MobileThumbService
     public const CACHE_DIR = 'mobile-thumbs';
 
     /** @var string[] */
-    protected $allowedExtensions = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+    protected $allowedExtensions = ['png', 'jpg', 'jpeg', 'jfif', 'webp', 'gif'];
 
     /**
      * Resolve a request path to a real file under public/uploads/, or null if unsafe/missing.
@@ -144,6 +144,7 @@ class MobileThumbService
             'png' => 'image/png',
             'jpg' => 'image/jpeg',
             'jpeg' => 'image/jpeg',
+            'jfif' => 'image/jpeg',
             'webp' => 'image/webp',
             'gif' => 'image/gif',
         ];
