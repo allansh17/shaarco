@@ -18,6 +18,7 @@ class Kernel extends ConsoleKernel {
         Commands\EmployeeLetterMissingEndorsedDocumentNotify::class,
         Commands\GeneratePayroll::class,
         Commands\GenerateAttendence::class,
+        Commands\WarmMobileThumbs::class,
     ];
 
     /**

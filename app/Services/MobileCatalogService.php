@@ -15,6 +15,11 @@ class MobileCatalogService
     public const VERSION = '1';
 
     /**
+     * Salt baked into catalog_hash so clients re-sync when thumbnail URL shape changes.
+     */
+    public const CATALOG_SALT = 'mobile-thumbs-v1';
+
+    /**
      * Build the full public storefront catalog payload.
      */
     public function buildCatalog(): array
@@ -95,6 +100,7 @@ class MobileCatalogService
 
         $fingerprint = implode('|', [
             self::VERSION,
+            self::CATALOG_SALT,
             'brands', $brandStats['count'], $brandStats['updated_at'],
             'categories', $categoryStats['count'], $categoryStats['updated_at'],
             'subcategories', $subcategoryStats['count'], $subcategoryStats['updated_at'],
@@ -268,7 +274,17 @@ class MobileCatalogService
             return $relativePath;
         }
 
-        return rtrim(config('app.url'), '/') . '/' . ltrim($relativePath, '/');
+        $normalized = ltrim($relativePath, '/');
+
+        // Local upload assets sync through the on-demand mobile thumbnail endpoint.
+        if (stripos($normalized, 'uploads/') === 0) {
+            $underUploads = substr($normalized, strlen('uploads/'));
+            $encoded = implode('/', array_map('rawurlencode', explode('/', $underUploads)));
+
+            return rtrim(config('app.url'), '/') . '/api/mobile/thumb/' . $encoded;
+        }
+
+        return rtrim(config('app.url'), '/') . '/' . $normalized;
     }
 
     protected function isVideoFilename(string $filename): bool
