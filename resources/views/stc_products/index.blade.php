@@ -66,25 +66,35 @@
     @media (max-width: 767px) {
         .offer_card {
             padding-top: 12px;
+            padding-bottom: 16px;
         }
         .offer_card .row {
             margin-left: -4px;
             margin-right: -4px;
         }
         .offer_card .col-6 {
+            display: flex;
             padding-left: 4px;
             padding-right: 4px;
         }
+        /* Keep product link + WhatsApp button inside the card (do not use
+           height:100% on the link — that pushed .product_wa outside the border
+           and under the ad banner below). */
         .best-product-card {
+            display: flex;
+            flex-direction: column;
             height: 100%;
-            padding: 10px 8px !important;
-            margin-bottom: 0 !important;
+            padding: 10px 8px 12px !important;
+            margin-bottom: 16px !important;
             border-radius: 14px !important;
+            overflow: visible;
+            box-sizing: border-box;
         }
         .best-product-card > a {
             display: flex;
             flex-direction: column;
-            height: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
         }
         .best-product-card .d-flex {
             flex: 1;
@@ -141,6 +151,20 @@
             width: 14px;
             height: 14px;
         }
+        .best-product-card .product_wa {
+            flex-shrink: 0;
+            width: 100%;
+            padding: 0;
+            margin-top: 4px;
+        }
+        .best-product-card .product_wa a.btn-whatsapp {
+            width: 100%;
+            margin-top: 8px;
+            min-height: 38px;
+            padding: 6px 10px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
         .product_slider {
             padding: 16px 0 8px;
         }
@@ -157,6 +181,8 @@
             padding-right: 4px;
         }
         .product_slider .product_card {
+            display: flex;
+            flex-direction: column;
             width: 100%;
             height: 100%;
             margin-bottom: 8px;
@@ -165,7 +191,11 @@
         .product_slider .product_card > a {
             display: flex;
             flex-direction: column;
-            height: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+        .product_slider .product_card .product_wa {
+            flex-shrink: 0;
         }
         .product_slider .product_img {
             height: 100px;
