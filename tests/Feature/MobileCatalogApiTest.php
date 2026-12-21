@@ -88,10 +88,25 @@ class MobileCatalogApiTest extends TestCase
         $this->assertEquals(20, $product['price']);
         $this->assertNull($product['sale_price']);
         $this->assertTrue($product['in_stock']);
-        $this->assertSame('https://shaar.ps/uploads/product/product_image/thumb.png', $product['thumbnail_url']);
         $this->assertSame(
-            ['https://shaar.ps/uploads/product/listing_images/gallery-1.jpg'],
+            'https://shaar.ps/api/mobile/thumb/product/product_image/thumb.png',
+            $product['thumbnail_url']
+        );
+        $this->assertSame(
+            ['https://shaar.ps/api/mobile/thumb/product/listing_images/gallery-1.jpg'],
             $product['image_urls']
+        );
+
+        $brand = collect($payload['brands'])->firstWhere('id', 1);
+        $this->assertSame(
+            'https://shaar.ps/api/mobile/thumb/Brands/brand-logo.png',
+            $brand['logo_url']
+        );
+
+        $category = collect($payload['categories'])->firstWhere('id', 10);
+        $this->assertSame(
+            'https://shaar.ps/api/mobile/thumb/Category/category.png',
+            $category['image_url']
         );
 
         // Wholesale / loyal / cost fields must never appear in the public payload.

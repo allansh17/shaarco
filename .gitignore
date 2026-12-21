@@ -11,6 +11,9 @@
 # Ignore uploads folder
 /public/uploads
 
+# Mobile catalog thumbnail cache (generated on demand; never commit)
+/storage/app/mobile-thumbs
+
 /node_modules
 /public/hot
 /public/storage
