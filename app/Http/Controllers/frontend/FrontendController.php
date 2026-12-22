@@ -12,8 +12,10 @@ use App\Models\Product;
 // use App\Services\CartService;
 
 use App\Models\Customer;
+use App\Models\CustomerAddress;
 use App\Models\Category;
 use App\Models\Brands;
+use App\Models\ProductOrder;
 
 
 use Illuminate\Http\Request;
@@ -191,6 +193,91 @@ class FrontendController extends Controller
         return redirect()->back()->with('error', 'Item not found in cart!');
     }
 
+
+    public function profile()
+    {
+        $customer = Auth::guard('local')->user();
+        if (!$customer) {
+            return redirect()->route('sign_in');
+        }
+
+        $brands = Brands::all();
+        $categorys = Category::all();
+
+        $inquiries = Checkout::where('user_id', $customer->id)
+            ->orderByDesc('id')
+            ->get();
+
+        $productOrdersByCheckout = collect();
+        $checkoutIds = $inquiries->pluck('id')->filter()->values()->all();
+        if (!empty($checkoutIds)) {
+            try {
+                $productOrdersByCheckout = ProductOrder::with('products')
+                    ->whereIn('checkout_id', $checkoutIds)
+                    ->get()
+                    ->groupBy('checkout_id');
+            } catch (\Throwable $e) {
+                $productOrdersByCheckout = collect();
+            }
+        }
+
+        foreach ($inquiries as $inquiry) {
+            $summary = [];
+            $items = $productOrdersByCheckout->get($inquiry->id, collect());
+
+            foreach ($items as $item) {
+                try {
+                    $product = $item->products ?? null;
+                    $name = ($product && !empty($product->name))
+                        ? $product->name
+                        : __('shop.unknown_product');
+                    $qty = (int) ($item->qty ?? 0);
+                    $summary[] = $qty > 0 ? ($name . ' × ' . $qty) : $name;
+                } catch (\Throwable $e) {
+                    continue;
+                }
+            }
+
+            if (empty($summary) && !empty($inquiry->product_id)) {
+                $ids = array_values(array_filter(array_map('intval', explode(',', (string) $inquiry->product_id))));
+                $qtys = array_map('intval', explode(',', (string) ($inquiry->qty ?? '')));
+                $products = !empty($ids)
+                    ? Product::whereIn('id', $ids)->get()->keyBy('id')
+                    : collect();
+
+                foreach ($ids as $index => $productId) {
+                    $product = $products->get($productId);
+                    $name = ($product && !empty($product->name))
+                        ? $product->name
+                        : __('shop.unknown_product');
+                    $qty = $qtys[$index] ?? 0;
+                    $summary[] = $qty > 0 ? ($name . ' × ' . $qty) : $name;
+                }
+            }
+
+            $inquiry->item_summary = $summary;
+            $inquiry->item_count = count($summary);
+        }
+
+        $address = null;
+        try {
+            $address = CustomerAddress::where('customer_id', $customer->id)
+                ->whereNull('deleted_at')
+                ->orderByDesc('is_default')
+                ->orderByDesc('id')
+                ->first();
+        } catch (\Throwable $e) {
+            $address = null;
+        }
+
+        return view('stc_products.profile', compact(
+            'customer',
+            'inquiries',
+            'address',
+            'brands',
+            'categorys'
+        ));
+    }
 
     public function add_cartpage()
     {

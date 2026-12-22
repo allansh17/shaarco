@@ -453,7 +453,7 @@
 
                                 <div class="dropdown_menu">
                                     <ul>
-                                        <li><a href="#">{{ __('shop.my_profile') }}</a></li>
+                                        <li><a href="{{ route('profile') }}">{{ __('shop.my_profile') }}</a></li>
                                         <li><a href="{{ route('log_out') }}">{{ __('shop.logout') }}</a></li>
                                     </ul>
                                 </div>
@@ -571,7 +571,7 @@
                             <i class="fas fa-chevron-down" style="margin-left: 5px; font-size: 12px;"></i>
                         </div>
                         <div id="mobile-user-menu" style="display: none; position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; z-index: 1000; margin-top: 5px;">
-                            <a href="#" style="display: block; padding: 10px 15px; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">
+                            <a href="{{ route('profile') }}" style="display: block; padding: 10px 15px; color: #333; text-decoration: none; border-bottom: 1px solid #eee;">
                                 <i class="fas fa-user-circle" style="margin-right: 8px;"></i>{{ __('shop.my_profile') }}
                             </a>
                             <a href="{{ route('log_out') }}" style="display: block; padding: 10px 15px; color: #333; text-decoration: none;">
