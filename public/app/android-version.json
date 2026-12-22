@@ -1,8 +1,8 @@
 {
-  "versionCode": 15,
-  "versionName": "1.0.14",
+  "versionCode": 16,
+  "versionName": "1.0.15",
   "downloadUrl": "https://shaar.ps/app/ShaarCo-latest.apk",
-  "sha256": "e2ca464ae4081aba83dcd446db05a24d9565df0455b27100662ff189cb706844",
-  "releaseNotes": "Added pull-to-refresh, clean offline retry screen, Product Share button, Notification Inbox, and direct shaar.ps app links.",
+  "sha256": "d702bea2bbe943ae147287b93162f951d83cefea708f913128dd777163688123",
+  "releaseNotes": "Added a Clear button inside the Notification Inbox.",
   "forceUpdate": false
 }

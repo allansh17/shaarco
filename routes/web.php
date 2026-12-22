@@ -428,6 +428,8 @@ Route::group(['middleware' => 'auth'], function () {
     // Push Notifications (FCM HTTP v1) — ShaarCo mobile app
     Route::get('admin/push-notifications', [PushNotificationController::class, 'index']);
     Route::post('admin/push-notifications/send', [PushNotificationController::class, 'send']);
+    Route::post('admin/push-notifications/{id}/delete', [PushNotificationController::class, 'destroy'])->whereNumber('id');
+    Route::post('admin/push-notifications/clear', [PushNotificationController::class, 'clearAll']);
 });
 Route::group(['middleware' => 'can:staff_report'], function () {
     Route::get('report-management/staff', [ReportStaffController::class, 'index'])->name('report.staff');
