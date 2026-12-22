@@ -129,8 +129,15 @@
         </div>
 
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h4 class="mb-0">Recent notifications</h4>
+                @if ($recentLogs->isNotEmpty())
+                    <form method="POST" action="/admin/push-notifications/clear" class="mb-0"
+                          onsubmit="return window.confirm('Clear all notification history? This also removes them from the app Bell inbox for all customers.');">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Clear all</button>
+                    </form>
+                @endif
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -144,6 +151,7 @@
                                 <th>Status</th>
                                 <th>Sent at</th>
                                 <th>Response</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -176,10 +184,17 @@
                                     <td style="max-width: 260px;">
                                         <span class="small text-muted">{{ \Illuminate\Support\Str::limit($log->response_summary, 140) }}</span>
                                     </td>
+                                    <td>
+                                        <form method="POST" action="/admin/push-notifications/{{ $log->id }}/delete" class="mb-0"
+                                              onsubmit="return window.confirm('Remove this notification from history? It will also disappear from the app Bell inbox.');">
+                                            @csrf
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">No notifications sent yet.</td>
+                                    <td colspan="8" class="text-center text-muted py-4">No notifications sent yet.</td>
                                 </tr>
                             @endforelse
                         </tbody>

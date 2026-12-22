@@ -112,4 +112,35 @@ class PushNotificationController extends Controller
             ->with('error', $result['summary'])
             ->withInput();
     }
+
+    /**
+     * Delete one notification from history (and from the app Bell inbox).
+     *
+     * POST /admin/push-notifications/{id}/delete
+     */
+    public function destroy($id)
+    {
+        $log = MobilePushLog::query()->find($id);
+        if ($log) {
+            $log->delete();
+        }
+
+        return redirect()
+            ->to('/admin/push-notifications')
+            ->with('success', 'Notification removed from history.');
+    }
+
+    /**
+     * Clear all notification history (and empty the app Bell inbox for everyone).
+     *
+     * POST /admin/push-notifications/clear
+     */
+    public function clearAll()
+    {
+        MobilePushLog::query()->delete();
+
+        return redirect()
+            ->to('/admin/push-notifications')
+            ->with('success', 'Notification history cleared.');
+    }
 }
