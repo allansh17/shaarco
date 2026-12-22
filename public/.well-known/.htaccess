@@ -1,0 +1,5 @@
+# Serve Digital Asset Links as JSON for Android App Links verification
+<IfModule mod_headers.c>
+    Header set Content-Type "application/json"
+</IfModule>
+AddType application/json .json
