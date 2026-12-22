@@ -160,6 +160,12 @@
                 <div>Blog Management</div>
             </a>
         </li> -->
+        <li class="menu-item {{ request()->is('admin/push-notifications') ? 'active' : '' }}">
+            <a href="/admin/push-notifications" class="menu-link">
+                <i class='menu-icon bx bx-bell'></i>
+                <div>Push Notifications</div>
+            </a>
+        </li>
         <li class="menu-item {{ $_SERVER['REQUEST_URI'] == '/company/setting' ? 'active' : '' }}">
             <a href="/company/setting" class="menu-link">
                 <i class='menu-icon bx bx-cog'></i>

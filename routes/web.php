@@ -28,6 +28,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\MasterPageController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\Admin\companySettings;
+use App\Http\Controllers\Admin\PushNotificationController;
 use App\Http\Controllers\Api\CronJobController;
 use App\Http\Controllers\SubCategoryController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -413,6 +414,10 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('company/setting', [companySettings::class, 'index']);
         Route::post('company/setting/store', [companySettings::class, 'store']);
     });
+
+    // Push Notifications (FCM HTTP v1) — ShaarCo mobile app
+    Route::get('admin/push-notifications', [PushNotificationController::class, 'index']);
+    Route::post('admin/push-notifications/send', [PushNotificationController::class, 'send']);
 });
 Route::group(['middleware' => 'can:staff_report'], function () {
     Route::get('report-management/staff', [ReportStaffController::class, 'index'])->name('report.staff');
