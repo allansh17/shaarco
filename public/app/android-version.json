@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.10",
+  "versionCode": 12,
+  "versionName": "1.0.11",
   "downloadUrl": "https://shaar.ps/app/ShaarCo-latest.apk",
-  "sha256": "3baebe1538666fe1bfcb88f02c98cd548aa471e442be76a42063726b907da928",
-  "releaseNotes": "New app icon and automatic in-app updates.",
+  "sha256": "335aca66b0df15fb72b172dd80012d2667526d746c7914ef484555d250ef7482",
+  "releaseNotes": "Push notifications support.",
   "forceUpdate": false
 }
