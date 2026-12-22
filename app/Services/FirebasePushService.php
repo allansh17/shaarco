@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\MobilePushToken;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 /**
@@ -10,6 +14,10 @@ use RuntimeException;
  *
  * Uses pure PHP OpenSSL to mint a short-lived Google OAuth2 access token from
  * storage/app/firebase-service-account.json — no Composer Firebase packages.
+ *
+ * Supports:
+ * - Broadcast to the "all_users" topic (everyone, including guests)
+ * - Targeted send to tokens for a Customer Type (customers.user_type) or guests
  */
 class FirebasePushService
 {
@@ -22,6 +30,22 @@ class FirebasePushService
     public const ANDROID_CHANNEL_ID = 'shaarco_general';
 
     public const DEFAULT_TOPIC = 'all_users';
+
+    public const AUDIENCE_ALL = 'all_users';
+
+    public const AUDIENCE_GUESTS = 'guests';
+
+    /**
+     * Exact Customer Type values stored on customers.user_type in this codebase.
+     * Labels match the admin customer form (Normal / Loyal / Wholesaler).
+     *
+     * @var array<string, string>
+     */
+    public const CUSTOMER_TYPES = [
+        'normal' => 'Normal',
+        'loyal' => 'Loyal',
+        'wholesaler' => 'Wholesaler',
+    ];
 
     /** @var string|null Cached access token for this request lifecycle. */
     protected $accessToken;
@@ -89,6 +113,170 @@ class FirebasePushService
     }
 
     /**
+     * Allowed audience keys for admin validation / UI.
+     *
+     * @return string[]
+     */
+    public function allowedAudiences(): array
+    {
+        return array_merge(
+            [self::AUDIENCE_ALL, self::AUDIENCE_GUESTS],
+            array_keys(self::CUSTOMER_TYPES)
+        );
+    }
+
+    /**
+     * Human label for an audience key (for confirms + recent log display).
+     */
+    public function audienceLabel(string $audience): string
+    {
+        if ($audience === self::AUDIENCE_ALL) {
+            return 'All app users';
+        }
+
+        if ($audience === self::AUDIENCE_GUESTS) {
+            return 'Guests (not logged in)';
+        }
+
+        if (isset(self::CUSTOMER_TYPES[$audience])) {
+            return self::CUSTOMER_TYPES[$audience];
+        }
+
+        return $audience;
+    }
+
+    /**
+     * Live device counts for the admin Target Audience dropdown.
+     *
+     * @return array{
+     *     all: int,
+     *     guests: int,
+     *     types: array<string, array{key: string, label: string, count: int}>
+     * }
+     */
+    public function audienceDeviceCounts(): array
+    {
+        $all = (int) MobilePushToken::query()->count();
+        $guests = (int) MobilePushToken::query()->whereNull('user_id')->count();
+
+        $typeCounts = [];
+        foreach (self::CUSTOMER_TYPES as $key => $label) {
+            $typeCounts[$key] = [
+                'key' => $key,
+                'label' => $label,
+                'count' => 0,
+            ];
+        }
+
+        if (Schema::hasTable('customers') && Schema::hasColumn('mobile_push_tokens', 'user_id')) {
+            $rows = MobilePushToken::query()
+                ->join('customers', 'customers.id', '=', 'mobile_push_tokens.user_id')
+                ->when(
+                    Schema::hasColumn('customers', 'deleted_at'),
+                    function ($query) {
+                        $query->whereNull('customers.deleted_at');
+                    }
+                )
+                ->whereNotNull('customers.user_type')
+                ->where('customers.user_type', '!=', '')
+                ->groupBy('customers.user_type')
+                ->select('customers.user_type', DB::raw('COUNT(DISTINCT mobile_push_tokens.id) as device_count'))
+                ->get();
+
+            foreach ($rows as $row) {
+                $key = (string) $row->user_type;
+                $count = (int) $row->device_count;
+
+                if (isset($typeCounts[$key])) {
+                    $typeCounts[$key]['count'] = $count;
+                } else {
+                    // Surface unexpected live values without inventing new catalog types in the form defaults.
+                    $typeCounts[$key] = [
+                        'key' => $key,
+                        'label' => ucfirst($key),
+                        'count' => $count,
+                    ];
+                }
+            }
+        }
+
+        return [
+            'all' => $all,
+            'guests' => $guests,
+            'types' => $typeCounts,
+        ];
+    }
+
+    /**
+     * Send based on audience: topic broadcast or per-token targeted send.
+     *
+     * @param  array{title: string, body: string, target_url?: string|null, image_url?: string|null, audience?: string|null}  $payload
+     * @return array{ok: bool, status: string, summary: string, audience: string, http_status?: int, response?: mixed, sent?: int, failed?: int, pruned?: int}
+     */
+    public function sendToAudience(array $payload): array
+    {
+        $audience = trim((string) ($payload['audience'] ?? self::AUDIENCE_ALL));
+        if ($audience === '') {
+            $audience = self::AUDIENCE_ALL;
+        }
+
+        if ($audience === self::AUDIENCE_ALL) {
+            $result = $this->sendToTopic(array_merge($payload, [
+                'topic' => self::DEFAULT_TOPIC,
+            ]));
+            $result['audience'] = self::AUDIENCE_ALL;
+
+            return $result;
+        }
+
+        $tokens = $this->tokensForAudience($audience);
+        $result = $this->sendToTokens($tokens, $payload);
+        $result['audience'] = $audience;
+
+        return $result;
+    }
+
+    /**
+     * Distinct valid FCM tokens for a targeted audience.
+     *
+     * @return Collection|MobilePushToken[]
+     */
+    public function tokensForAudience(string $audience): Collection
+    {
+        if ($audience === self::AUDIENCE_GUESTS) {
+            return MobilePushToken::query()
+                ->whereNull('user_id')
+                ->whereNotNull('token')
+                ->where('token', '!=', '')
+                ->orderBy('id')
+                ->get()
+                ->unique('token')
+                ->values();
+        }
+
+        if (!isset(self::CUSTOMER_TYPES[$audience]) && !in_array($audience, $this->allowedAudiences(), true)) {
+            // Still allow querying an unexpected live user_type string from the DB.
+        }
+
+        $query = MobilePushToken::query()
+            ->join('customers', 'customers.id', '=', 'mobile_push_tokens.user_id')
+            ->where('customers.user_type', $audience)
+            ->whereNotNull('mobile_push_tokens.token')
+            ->where('mobile_push_tokens.token', '!=', '');
+
+        if (Schema::hasColumn('customers', 'deleted_at')) {
+            $query->whereNull('customers.deleted_at');
+        }
+
+        return $query
+            ->select('mobile_push_tokens.*')
+            ->orderBy('mobile_push_tokens.id')
+            ->get()
+            ->unique('token')
+            ->values();
+    }
+
+    /**
      * Send a notification to an FCM topic (default: all_users).
      *
      * @param  array{title: string, body: string, target_url?: string|null, image_url?: string|null, topic?: string|null}  $payload
@@ -127,39 +315,9 @@ class FirebasePushService
 
         $projectId = $credentials['project_id'];
         $endpoint = 'https://fcm.googleapis.com/v1/projects/' . rawurlencode($projectId) . '/messages:send';
-
-        $notification = [
-            'title' => $title,
-            'body' => $body,
-        ];
-
-        if ($imageUrl !== '') {
-            $notification['image'] = $imageUrl;
-        }
-
-        $data = [];
-        if ($targetUrl !== '') {
-            $data['url'] = $targetUrl;
-        }
-
-        $androidNotification = [
-            'channel_id' => self::ANDROID_CHANNEL_ID,
-        ];
-        if ($imageUrl !== '') {
-            $androidNotification['image'] = $imageUrl;
-        }
-
-        $message = [
+        $message = $this->buildMessagePayload([
             'topic' => $topic,
-            'notification' => $notification,
-            'android' => [
-                'notification' => $androidNotification,
-            ],
-        ];
-
-        if ($data !== []) {
-            $message['data'] = $data;
-        }
+        ], $title, $body, $targetUrl, $imageUrl);
 
         try {
             $response = Http::withToken($accessToken)
@@ -200,6 +358,143 @@ class FirebasePushService
             'summary' => 'FCM error (HTTP ' . $httpStatus . '): ' . $errorMessage,
             'http_status' => $httpStatus,
             'response' => $json ?? $rawBody,
+        ];
+    }
+
+    /**
+     * Fan-out to individual device tokens, reusing one OAuth2 access token.
+     * Prunes UNREGISTERED / INVALID_ARGUMENT tokens automatically.
+     *
+     * @param  Collection|MobilePushToken[]  $tokenRows
+     * @param  array{title: string, body: string, target_url?: string|null, image_url?: string|null}  $payload
+     * @return array{ok: bool, status: string, summary: string, sent: int, failed: int, pruned: int, http_status?: int, response?: mixed}
+     */
+    public function sendToTokens($tokenRows, array $payload): array
+    {
+        $title = trim((string) ($payload['title'] ?? ''));
+        $body = trim((string) ($payload['body'] ?? ''));
+        $targetUrl = isset($payload['target_url']) ? trim((string) $payload['target_url']) : '';
+        $imageUrl = isset($payload['image_url']) ? trim((string) $payload['image_url']) : '';
+
+        if ($title === '' || $body === '') {
+            return [
+                'ok' => false,
+                'status' => 'failed',
+                'summary' => 'Title and message are required.',
+                'sent' => 0,
+                'failed' => 0,
+                'pruned' => 0,
+            ];
+        }
+
+        $tokens = collect($tokenRows)
+            ->map(function ($row) {
+                if ($row instanceof MobilePushToken) {
+                    return trim((string) $row->token);
+                }
+
+                if (is_array($row) && isset($row['token'])) {
+                    return trim((string) $row['token']);
+                }
+
+                return trim((string) $row);
+            })
+            ->filter(function ($token) {
+                return $token !== '';
+            })
+            ->unique()
+            ->values();
+
+        $total = $tokens->count();
+
+        if ($total === 0) {
+            return [
+                'ok' => false,
+                'status' => 'failed',
+                'summary' => 'No registered devices for this audience.',
+                'sent' => 0,
+                'failed' => 0,
+                'pruned' => 0,
+            ];
+        }
+
+        try {
+            $credentials = $this->loadCredentials();
+            $accessToken = $this->getAccessToken($credentials);
+        } catch (RuntimeException $e) {
+            return [
+                'ok' => false,
+                'status' => 'failed',
+                'summary' => $e->getMessage(),
+                'sent' => 0,
+                'failed' => $total,
+                'pruned' => 0,
+            ];
+        }
+
+        $projectId = $credentials['project_id'];
+        $endpoint = 'https://fcm.googleapis.com/v1/projects/' . rawurlencode($projectId) . '/messages:send';
+
+        $sent = 0;
+        $failed = 0;
+        $pruned = 0;
+        $lastHttpStatus = null;
+        $lastResponse = null;
+
+        foreach ($tokens as $deviceToken) {
+            // Reuse the cached access token across the whole batch.
+            $accessToken = $this->getAccessToken($credentials);
+
+            $message = $this->buildMessagePayload([
+                'token' => $deviceToken,
+            ], $title, $body, $targetUrl, $imageUrl);
+
+            try {
+                $response = Http::withToken($accessToken)
+                    ->acceptJson()
+                    ->timeout(20)
+                    ->post($endpoint, ['message' => $message]);
+            } catch (\Throwable $e) {
+                $failed++;
+                $lastResponse = $e->getMessage();
+                continue;
+            }
+
+            $lastHttpStatus = $response->status();
+            $json = $response->json();
+            $lastResponse = $json ?? $response->body();
+
+            if ($response->successful()) {
+                $sent++;
+                continue;
+            }
+
+            $failed++;
+
+            if ($this->shouldPruneToken($json, $response->body(), $response->status())) {
+                MobilePushToken::where('token', $deviceToken)->delete();
+                $pruned++;
+            }
+        }
+
+        $summary = sprintf(
+            'Sent to %d of %d devices%s.',
+            $sent,
+            $total,
+            $pruned > 0
+                ? sprintf(' (%d expired token%s removed)', $pruned, $pruned === 1 ? '' : 's')
+                : ''
+        );
+
+        return [
+            'ok' => $sent > 0,
+            'status' => $sent > 0 ? 'sent' : 'failed',
+            'summary' => $summary,
+            'sent' => $sent,
+            'failed' => $failed,
+            'pruned' => $pruned,
+            'http_status' => $lastHttpStatus,
+            'response' => $lastResponse,
         ];
     }
 
@@ -339,6 +634,90 @@ class FirebasePushService
         }
 
         return $segments . '.' . $this->base64UrlEncode($signature);
+    }
+
+    /**
+     * @param  array{topic?: string, token?: string}  $target
+     * @return array<string, mixed>
+     */
+    protected function buildMessagePayload(array $target, string $title, string $body, string $targetUrl, string $imageUrl): array
+    {
+        $notification = [
+            'title' => $title,
+            'body' => $body,
+        ];
+
+        if ($imageUrl !== '') {
+            $notification['image'] = $imageUrl;
+        }
+
+        $data = [];
+        if ($targetUrl !== '') {
+            $data['url'] = $targetUrl;
+        }
+
+        $androidNotification = [
+            'channel_id' => self::ANDROID_CHANNEL_ID,
+        ];
+        if ($imageUrl !== '') {
+            $androidNotification['image'] = $imageUrl;
+        }
+
+        $message = $target;
+        $message['notification'] = $notification;
+        $message['android'] = [
+            'notification' => $androidNotification,
+        ];
+
+        if ($data !== []) {
+            $message['data'] = $data;
+        }
+
+        return $message;
+    }
+
+    /**
+     * Whether FCM says this device token should be deleted from our DB.
+     *
+     * @param  mixed  $json
+     */
+    protected function shouldPruneToken($json, string $rawBody, int $httpStatus): bool
+    {
+        $haystack = strtoupper($rawBody);
+
+        if (is_array($json)) {
+            $status = strtoupper((string) ($json['error']['status'] ?? ''));
+            $message = strtoupper((string) ($json['error']['message'] ?? ''));
+            $haystack .= ' ' . $status . ' ' . $message;
+
+            if (isset($json['error']['details']) && is_array($json['error']['details'])) {
+                foreach ($json['error']['details'] as $detail) {
+                    if (is_array($detail) && isset($detail['errorCode'])) {
+                        $haystack .= ' ' . strtoupper((string) $detail['errorCode']);
+                    }
+                }
+            }
+        }
+
+        if (strpos($haystack, 'UNREGISTERED') !== false) {
+            return true;
+        }
+
+        if (strpos($haystack, 'INVALID_ARGUMENT') !== false) {
+            return true;
+        }
+
+        // Common HTTP mappings when the token is gone / malformed.
+        if (in_array($httpStatus, [404, 400], true) && (
+            strpos($haystack, 'NOT_FOUND') !== false
+            || strpos($haystack, 'REQUESTED ENTITY WAS NOT FOUND') !== false
+            || strpos($haystack, 'INVALID REGISTRATION') !== false
+            || strpos($haystack, 'REGISTRATION TOKEN') !== false
+        )) {
+            return true;
+        }
+
+        return false;
     }
 
     protected function base64UrlEncode(string $data): string

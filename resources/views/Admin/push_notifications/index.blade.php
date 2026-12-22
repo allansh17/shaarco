@@ -2,13 +2,24 @@
 @section('title', 'Push Notifications')
 @section('content')
 
+@php
+    $selectedAudience = old('audience', 'all_users');
+    $audienceLabels = [
+        'all_users' => 'All app users',
+        'guests' => 'Guests (not logged in)',
+    ];
+    foreach (($customerTypes ?? []) as $typeKey => $typeLabel) {
+        $audienceLabels[$typeKey] = $typeLabel;
+    }
+@endphp
+
 <div class="row">
     <div class="col-md-12">
         <div class="card mb-4">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
                     <h3 class="mb-1">Push Notifications</h3>
-                    <p class="mb-0 text-muted">إشعارات التطبيق — send a message to every ShaarCo app user on the <code>all_users</code> topic.</p>
+                    <p class="mb-0 text-muted">إشعارات التطبيق — broadcast to everyone, or target a Customer Type.</p>
                 </div>
                 @if (!empty($status['connected']))
                     <span class="badge bg-success" style="font-size: 0.9rem; white-space: normal; text-align: left;">
@@ -66,6 +77,26 @@
                             <div class="form-text">Max 100 characters.</div>
                         </div>
                         <div class="col-md-6 mb-3">
+                            <label class="form-label" for="audience">Target Audience / Customer Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="audience" name="audience" required>
+                                <option value="all_users" @if ($selectedAudience === 'all_users') selected @endif>
+                                    All app users ({{ number_format($audienceCounts['all'] ?? $deviceCount) }} devices)
+                                </option>
+                                @foreach (($audienceCounts['types'] ?? []) as $type)
+                                    <option value="{{ $type['key'] }}" @if ($selectedAudience === $type['key']) selected @endif>
+                                        {{ $type['label'] }} ({{ number_format($type['count']) }} devices)
+                                    </option>
+                                @endforeach
+                                <option value="guests" @if ($selectedAudience === 'guests') selected @endif>
+                                    Guests (not logged in) ({{ number_format($audienceCounts['guests'] ?? 0) }} devices)
+                                </option>
+                            </select>
+                            <div class="form-text">
+                                Customer Types come from <code>customers.user_type</code>
+                                (Normal, Loyal, Wholesaler). “All app users” uses the fast <code>all_users</code> topic.
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
                             <label class="form-label" for="target_url">Link URL (optional)</label>
                             <input type="url" class="form-control" id="target_url" name="target_url" maxlength="500"
                                    value="{{ old('target_url') }}" placeholder="https://shaar.ps/product/...">
@@ -117,11 +148,23 @@
                         </thead>
                         <tbody>
                             @forelse ($recentLogs as $log)
+                                @php
+                                    $logAudienceKey = $log->audience;
+                                    $logAudienceLabel = $audienceLabels[$logAudienceKey]
+                                        ?? ($logAudienceKey === 'guests'
+                                            ? 'Guests (not logged in)'
+                                            : ($logAudienceKey === 'all_users'
+                                                ? 'All app users'
+                                                : ucfirst((string) $logAudienceKey)));
+                                @endphp
                                 <tr>
                                     <td>{{ $log->id }}</td>
                                     <td>{{ $log->title }}</td>
                                     <td style="max-width: 280px;">{{ \Illuminate\Support\Str::limit($log->body, 120) }}</td>
-                                    <td><code>{{ $log->audience }}</code></td>
+                                    <td>
+                                        <div>{{ $logAudienceLabel }}</div>
+                                        <code class="small">{{ $log->audience }}</code>
+                                    </td>
                                     <td>
                                         @if ($log->status === 'sent')
                                             <span class="badge bg-success">{{ $log->status }}</span>
@@ -150,11 +193,16 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('pushNotificationForm');
-    if (!form) return;
+    var audienceSelect = document.getElementById('audience');
+    if (!form || !audienceSelect) return;
+
+    var labels = @json($audienceLabels);
 
     form.addEventListener('submit', function (event) {
+        var key = audienceSelect.value || 'all_users';
+        var label = labels[key] || audienceSelect.options[audienceSelect.selectedIndex].text;
         var confirmed = window.confirm(
-            'Send this notification to ALL customers on the all_users topic?\n\nThis cannot be undone.'
+            'Send this notification to: ' + label + '?\n\nThis cannot be undone.'
         );
         if (!confirmed) {
             event.preventDefault();

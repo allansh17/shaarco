@@ -9,6 +9,7 @@ use App\Services\FirebasePushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class PushNotificationController extends Controller
 {
@@ -29,26 +30,41 @@ class PushNotificationController extends Controller
     {
         $status = $this->firebase->connectionStatus();
         $deviceCount = MobilePushToken::query()->count();
+        $audienceCounts = $this->firebase->audienceDeviceCounts();
+        $customerTypes = FirebasePushService::CUSTOMER_TYPES;
         $recentLogs = MobilePushLog::query()
             ->orderByDesc('id')
             ->limit(25)
             ->get();
 
-        return view('Admin.push_notifications.index', compact('status', 'deviceCount', 'recentLogs'));
+        return view('Admin.push_notifications.index', compact(
+            'status',
+            'deviceCount',
+            'audienceCounts',
+            'customerTypes',
+            'recentLogs'
+        ));
     }
 
     /**
-     * Send a notification to the all_users FCM topic and log the result.
+     * Send a notification (broadcast or Customer Type targeted) and log the result.
      *
      * POST /admin/push-notifications/send
      */
     public function send(Request $request)
     {
+        $allowedAudiences = $this->firebase->allowedAudiences();
+
+        // Also accept any live customers.user_type that appeared in the counts map.
+        $liveTypes = array_keys($this->firebase->audienceDeviceCounts()['types'] ?? []);
+        $allowedAudiences = array_values(array_unique(array_merge($allowedAudiences, $liveTypes)));
+
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:100',
             'body' => 'required|string|max:500',
             'target_url' => 'nullable|string|max:500',
             'image_url' => 'nullable|string|max:500',
+            'audience' => ['required', 'string', 'max:50', Rule::in($allowedAudiences)],
         ]);
 
         if ($validator->fails()) {
@@ -62,21 +78,24 @@ class PushNotificationController extends Controller
         $body = trim((string) $request->input('body'));
         $targetUrl = $request->filled('target_url') ? trim((string) $request->input('target_url')) : null;
         $imageUrl = $request->filled('image_url') ? trim((string) $request->input('image_url')) : null;
+        $audience = trim((string) $request->input('audience', FirebasePushService::AUDIENCE_ALL));
 
-        $result = $this->firebase->sendToTopic([
+        $result = $this->firebase->sendToAudience([
             'title' => $title,
             'body' => $body,
             'target_url' => $targetUrl,
             'image_url' => $imageUrl,
-            'topic' => FirebasePushService::DEFAULT_TOPIC,
+            'audience' => $audience,
         ]);
+
+        $loggedAudience = $result['audience'] ?? $audience;
 
         MobilePushLog::create([
             'title' => $title,
             'body' => $body,
             'target_url' => $targetUrl !== '' ? $targetUrl : null,
             'image_url' => $imageUrl !== '' ? $imageUrl : null,
-            'audience' => FirebasePushService::DEFAULT_TOPIC,
+            'audience' => $loggedAudience,
             'sent_by' => Auth::id(),
             'status' => $result['status'],
             'response_summary' => $result['summary'],

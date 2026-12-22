@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
 use App\Models\MobilePushLog;
+use App\Models\MobilePushToken;
 use App\Models\Staff;
 use App\Services\FirebasePushService;
+use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -26,6 +29,7 @@ class AdminPushNotificationTest extends TestCase
         }
 
         $this->createStaffSchema();
+        $this->createCustomerSchema();
         $this->createPushSchemas();
     }
 
@@ -37,6 +41,7 @@ class AdminPushNotificationTest extends TestCase
 
         Schema::dropIfExists('mobile_push_logs');
         Schema::dropIfExists('mobile_push_tokens');
+        Schema::dropIfExists('customers');
         Schema::dropIfExists('employee_general_info');
         Schema::dropIfExists('role_has_permissions');
         Schema::dropIfExists('model_has_roles');
@@ -67,6 +72,11 @@ class AdminPushNotificationTest extends TestCase
         $response->assertSee('Push Notifications');
         $response->assertSee('Setup needed', false);
         $response->assertSee('Registered devices');
+        $response->assertSee('Target Audience / Customer Type');
+        $response->assertSee('Normal');
+        $response->assertSee('Loyal');
+        $response->assertSee('Wholesaler');
+        $response->assertSee('Guests (not logged in)');
     }
 
     public function test_authenticated_admin_can_send_notification_when_firebase_is_configured()
@@ -89,6 +99,7 @@ class AdminPushNotificationTest extends TestCase
             'body' => 'New arrivals are live',
             'target_url' => 'https://shaar.ps/product/1',
             'image_url' => '',
+            'audience' => 'all_users',
         ]);
 
         $response->assertRedirect('/admin/push-notifications');
@@ -104,6 +115,121 @@ class AdminPushNotificationTest extends TestCase
         ]);
 
         $this->assertSame(1, MobilePushLog::count());
+    }
+
+    public function test_admin_can_send_to_customer_type_audience()
+    {
+        $this->writeValidServiceAccount();
+        $admin = $this->makeStaff();
+
+        $wholesaler = Customer::create([
+            'first_name' => 'Wholesale Ali',
+            'phone' => '0599111001',
+            'email' => 'wholesale@example.com',
+            'password' => Hash::make('secret'),
+            'status' => '1',
+        ]);
+        $wholesaler->user_type = 'wholesaler';
+        $wholesaler->save();
+
+        $retail = Customer::create([
+            'first_name' => 'Retail Rana',
+            'phone' => '0599111002',
+            'email' => 'retail@example.com',
+            'password' => Hash::make('secret'),
+            'status' => '1',
+        ]);
+        $retail->user_type = 'normal';
+        $retail->save();
+
+        MobilePushToken::create([
+            'token' => 'tok-wholesale-1',
+            'user_id' => $wholesaler->id,
+            'platform' => 'android',
+            'last_seen_at' => Carbon::now(),
+        ]);
+        MobilePushToken::create([
+            'token' => 'tok-wholesale-2',
+            'user_id' => $wholesaler->id,
+            'platform' => 'ios',
+            'last_seen_at' => Carbon::now(),
+        ]);
+        MobilePushToken::create([
+            'token' => 'tok-retail-1',
+            'user_id' => $retail->id,
+            'platform' => 'android',
+            'last_seen_at' => Carbon::now(),
+        ]);
+        MobilePushToken::create([
+            'token' => 'tok-guest-1',
+            'user_id' => null,
+            'platform' => 'android',
+            'last_seen_at' => Carbon::now(),
+        ]);
+
+        Http::fake([
+            FirebasePushService::TOKEN_URL => Http::response([
+                'access_token' => 'ya29.admin-test-token',
+                'expires_in' => 3600,
+            ], 200),
+            'https://fcm.googleapis.com/v1/projects/shaarco-test/messages:send' => Http::response([
+                'name' => 'projects/shaarco-test/messages/targeted',
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($admin)->post('/admin/push-notifications/send', [
+            'title' => 'Wholesale only',
+            'body' => 'Dealer pricing update',
+            'audience' => 'wholesaler',
+        ]);
+
+        $response->assertRedirect('/admin/push-notifications');
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('mobile_push_logs', [
+            'title' => 'Wholesale only',
+            'audience' => 'wholesaler',
+            'status' => 'sent',
+        ]);
+
+        $log = MobilePushLog::first();
+        $this->assertStringContainsString('Sent to 2 of 2 devices', $log->response_summary);
+
+        Http::assertSentCount(3); // 1 OAuth + 2 device sends
+
+        $deviceTokensSent = [];
+        Http::assertSent(function ($request) use (&$deviceTokensSent) {
+            if ($request->url() !== 'https://fcm.googleapis.com/v1/projects/shaarco-test/messages:send') {
+                return true;
+            }
+
+            $token = $request->data()['message']['token'] ?? null;
+            if ($token !== null) {
+                $deviceTokensSent[] = $token;
+            }
+
+            return isset($request->data()['message']['token'])
+                && !isset($request->data()['message']['topic']);
+        });
+
+        sort($deviceTokensSent);
+        $this->assertSame(['tok-wholesale-1', 'tok-wholesale-2'], $deviceTokensSent);
+    }
+
+    public function test_admin_validation_rejects_invalid_audience()
+    {
+        $this->writeValidServiceAccount();
+        $admin = $this->makeStaff();
+
+        $response = $this->actingAs($admin)->from('/admin/push-notifications')->post('/admin/push-notifications/send', [
+            'title' => 'Nope',
+            'body' => 'Bad audience',
+            'audience' => 'vip_invented',
+        ]);
+
+        $response->assertRedirect('/admin/push-notifications');
+        $response->assertSessionHasErrors('audience');
+        $this->assertSame(0, MobilePushLog::count());
     }
 
     protected function makeStaff(): Staff
@@ -166,11 +292,27 @@ class AdminPushNotificationTest extends TestCase
         });
     }
 
+    protected function createCustomerSchema(): void
+    {
+        Schema::create('customers', function (Blueprint $table) {
+            $table->id();
+            $table->string('first_name')->nullable();
+            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+            $table->string('password')->nullable();
+            $table->string('user_type')->nullable();
+            $table->string('status')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
     protected function createPushSchemas(): void
     {
         Schema::create('mobile_push_tokens', function (Blueprint $table) {
             $table->id();
             $table->string('token', 255)->unique();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
             $table->string('platform', 20)->default('android');
             $table->string('lang', 10)->nullable();
             $table->string('app_version', 32)->nullable();
