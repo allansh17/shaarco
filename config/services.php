@@ -35,4 +35,27 @@ return [
         'secret_key' => env('RECAPTCHA_SECRET_KEY'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Twilio WhatsApp alerts (new inquiries / orders)
+    |--------------------------------------------------------------------------
+    |
+    | Pure curl REST calls from TwilioWhatsAppService — no extra packages.
+    | Sandbox works with Body text; production Meta templates use ContentSid.
+    |
+    */
+    'twilio' => [
+        'account_sid' => env('TWILIO_ACCOUNT_SID'),
+        'auth_token' => env('TWILIO_AUTH_TOKEN'),
+        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'),
+        'whatsapp_to' => env('TWILIO_WHATSAPP_TO'),
+        'whatsapp_content_sid' => env('TWILIO_WHATSAPP_CONTENT_SID'),
+        // null = auto (enabled when SID/Token/From/To are all set); false disables
+        'whatsapp_enabled' => filter_var(
+            env('TWILIO_WHATSAPP_ENABLED', null),
+            FILTER_VALIDATE_BOOLEAN,
+            FILTER_NULL_ON_FAILURE
+        ),
+    ],
+
 ];

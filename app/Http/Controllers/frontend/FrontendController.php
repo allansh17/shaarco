@@ -20,12 +20,14 @@ use App\Models\ProductOrder;
 
 use Illuminate\Http\Request;
 use App\Services\SimpleCaptchaService;
+use App\Services\TwilioWhatsAppService;
 use PhpParser\Node\Expr\Cast\Object_;
 use Auth;
 use Illuminate\Support\Facades\Hash;
 // use App\Models\Cart;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Log;
 
 
 class FrontendController extends Controller
@@ -572,6 +574,27 @@ class FrontendController extends Controller
 
     // Clear the cart cookie after saving the inquiry
     Cookie::queue('cart', json_encode([]), 0);
+
+    // WhatsApp staff alert (never blocks / breaks the customer response)
+    try {
+        /** @var TwilioWhatsAppService $twilio */
+        $twilio = app(TwilioWhatsAppService::class);
+        $customer = $userId ? Auth::guard('local')->user() : null;
+        $summary = $twilio->summarizeCheckout($checkout, $customer);
+
+        if ($userId) {
+            // Logged-in cart submit → inquiry alert
+            $twilio->notifyNewInquiry($checkout, $customer, $summary['items'], $summary['total']);
+        } else {
+            // Guest cart submit → order alert (same checkouts table / admin Orders panel)
+            $twilio->notifyNewOrder($checkout, null, $summary['items'], $summary['total']);
+        }
+    } catch (\Throwable $e) {
+        Log::warning('Twilio WhatsApp alert skipped after saveInquiry', [
+            'checkout_id' => $checkout->id ?? null,
+            'message' => $e->getMessage(),
+        ]);
+    }
 
     $successMessage = $userId
         ? __('shop.inquiry_sent')

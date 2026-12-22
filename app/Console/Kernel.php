@@ -19,6 +19,7 @@ class Kernel extends ConsoleKernel {
         Commands\GeneratePayroll::class,
         Commands\GenerateAttendence::class,
         Commands\WarmMobileThumbs::class,
+        Commands\TestTwilioWhatsApp::class,
     ];
 
     /**
