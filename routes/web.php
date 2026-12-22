@@ -134,6 +134,7 @@ Route::get('sendPushNotification', [DashboardController::class, 'sendPushNotific
 Route::middleware('throttle:30,1')->group(function () {
     Route::post('mobile/push/register', [MobilePushController::class, 'register']);
     Route::post('mobile/push/unlink', [MobilePushController::class, 'unlink']);
+    Route::get('mobile/push/history', [MobilePushController::class, 'history']);
 });
 
 Route::group(['middleware' => 'auth'], function () {
