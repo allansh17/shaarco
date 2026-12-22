@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ps.shaar.app",
+      "sha256_cert_fingerprints": [
+        "33:E1:38:51:18:A7:71:2C:94:D2:33:55:0D:35:7A:EE:DF:D3:A9:C3:7D:14:AF:18:4D:4A:49:31:D5:8F:27:4C"
+      ]
+    }
+  }
+]

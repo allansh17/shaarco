@@ -5,7 +5,10 @@
 
     RewriteEngine On
 
-    # Block dotfiles and environment files
+    # Allow Digital Asset Links for Android App Links verification
+    RewriteRule ^\.well-known/ - [L]
+
+    # Block other dotfiles and environment files
     RewriteRule ^\.env - [F,L]
     RewriteRule ^\. - [F,L]
 

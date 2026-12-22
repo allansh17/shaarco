@@ -1,8 +1,8 @@
 {
-  "versionCode": 14,
-  "versionName": "1.0.13",
+  "versionCode": 15,
+  "versionName": "1.0.14",
   "downloadUrl": "https://shaar.ps/app/ShaarCo-latest.apk",
-  "sha256": "4018b9ecf38066648a1c5712ca4efa4227f5326ba3e7e24967387f8a72607179",
-  "releaseNotes": "Fixed login Page Expired (419) error.",
+  "sha256": "e2ca464ae4081aba83dcd446db05a24d9565df0455b27100662ff189cb706844",
+  "releaseNotes": "Added pull-to-refresh, clean offline retry screen, Product Share button, Notification Inbox, and direct shaar.ps app links.",
   "forceUpdate": false
 }
