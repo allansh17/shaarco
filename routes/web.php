@@ -29,6 +29,7 @@ use App\Http\Controllers\MasterPageController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\Admin\companySettings;
 use App\Http\Controllers\Admin\PushNotificationController;
+use App\Http\Controllers\Api\MobilePushController;
 use App\Http\Controllers\Api\CronJobController;
 use App\Http\Controllers\SubCategoryController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -126,6 +127,14 @@ Route::get('password/reset/{token}', [ResetPasswordController::class, 'showReset
 Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
 Route::get('sendPushNotification', [DashboardController::class, 'sendPushNotification']);
+
+// Mobile WebView / native: register FCM token with the storefront session so
+// user_id can be linked to the logged-in customer (Auth::guard('local')).
+// CSRF-exempt via VerifyCsrfToken::$except — the app sends credentials: 'include'.
+Route::middleware('throttle:30,1')->group(function () {
+    Route::post('mobile/push/register', [MobilePushController::class, 'register']);
+    Route::post('mobile/push/unlink', [MobilePushController::class, 'unlink']);
+});
 
 Route::group(['middleware' => 'auth'], function () {
 

@@ -13,5 +13,9 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         'upload_ck_image', // Add your route here
+        // Mobile WebView / native can POST FCM tokens with session cookies.
+        'mobile/push/register',
+        'mobile/push/unlink',
     ];
 }
+

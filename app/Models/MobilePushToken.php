@@ -10,6 +10,7 @@ class MobilePushToken extends Model
 
     protected $fillable = [
         'token',
+        'user_id',
         'platform',
         'lang',
         'app_version',
@@ -18,5 +19,14 @@ class MobilePushToken extends Model
 
     protected $casts = [
         'last_seen_at' => 'datetime',
+        'user_id' => 'integer',
     ];
+
+    /**
+     * Storefront customer linked to this device token (customers.id).
+     */
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'user_id');
+    }
 }
