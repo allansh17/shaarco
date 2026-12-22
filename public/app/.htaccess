@@ -1,0 +1,14 @@
+# Android app update assets served from /app/
+Options -Indexes
+
+# Phones must always fetch the latest version metadata
+<Files "android-version.json">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </IfModule>
+</Files>
+
+# Correct MIME type for APK downloads
+AddType application/vnd.android.package-archive .apk
