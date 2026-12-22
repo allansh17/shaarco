@@ -1,8 +1,8 @@
 {
-  "versionCode": 13,
-  "versionName": "1.0.12",
+  "versionCode": 14,
+  "versionName": "1.0.13",
   "downloadUrl": "https://shaar.ps/app/ShaarCo-latest.apk",
-  "sha256": "f7ea1851571a8c959ee71394c5975a2f8d0b47e193ddc3ab10af10b93edf1a57",
-  "releaseNotes": "Customer-type push notification targeting (Normal, Loyal, Wholesaler).",
+  "sha256": "4018b9ecf38066648a1c5712ca4efa4227f5326ba3e7e24967387f8a72607179",
+  "releaseNotes": "Fixed login Page Expired (419) error.",
   "forceUpdate": false
 }
