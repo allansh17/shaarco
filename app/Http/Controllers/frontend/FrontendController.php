@@ -195,6 +195,21 @@ class FrontendController extends Controller
         return redirect()->back()->with('error', 'Item not found in cart!');
     }
 
+    public function clear_cart(Request $request)
+    {
+        if (Auth::guard('local')->check()) {
+            $userId = Auth::guard('local')->id();
+            Cart::where('user_id', $userId)->delete();
+        }
+
+        // Clear guest (and leftover) cookie cart cleanly for everyone
+        Cookie::queue('cart', json_encode([]), 0);
+
+        return redirect()
+            ->route('cart-page')
+            ->with('success', __('shop.cart_cleared'));
+    }
+
 
     public function profile()
     {
