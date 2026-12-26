@@ -614,47 +614,141 @@ public function updateQuantity(Request $request)
     $request->validate([
         'user_id' => 'nullable|integer',
         'product_id' => 'required|integer',
-        'quantity' => 'required|integer|min:1|max:10',
+        'quantity' => 'required|integer|min:0|max:10',
     ]);
+
+    $productId = (int) $request->product_id;
+    $quantity = (int) $request->quantity;
+    $removed = false;
+    $lineTotal = 0.0;
+    $guestCartForTotals = null;
 
     if (Auth::guard('local')->check()) {
         $userId = Auth::guard('local')->id();
         $cartItem = Cart::where('user_id', $userId)
-            ->where('product_id', $request->product_id)
+            ->where('product_id', $productId)
             ->first();
 
-        if ($cartItem) {
-            $cartItem->qty = $request->quantity;
-            $cartItem->total_price = $request->quantity * $cartItem->price;
-            $cartItem->save();
-
-            return response()->json(['message' => 'Quantity updated successfully']);
+        if (!$cartItem) {
+            return $this->quantityUpdateFailure($request, 'Item not found', 404);
         }
 
-        return response()->json(['message' => 'Item not found'], 404);
-    }
+        if ($quantity === 0) {
+            $cartItem->delete();
+            $removed = true;
+            $lineTotal = 0.0;
+        } else {
+            $cartItem->qty = $quantity;
+            $cartItem->total_price = $quantity * (float) $cartItem->price;
+            $cartItem->save();
+            $lineTotal = (float) $cartItem->total_price;
+        }
+    } else {
+        $cart = json_decode(Cookie::get('cart', '[]'), true);
+        if (!is_array($cart)) {
+            $cart = [];
+        }
 
-    $cart = json_decode(Cookie::get('cart', '[]'), true);
-    if (!is_array($cart)) {
-        $cart = [];
-    }
+        $found = false;
+        $updatedCart = [];
 
-    foreach ($cart as &$item) {
-        if ($item['product_id'] == $request->product_id) {
-            $product = Product::find($item['product_id']);
+        foreach ($cart as $item) {
+            if ((int) ($item['product_id'] ?? 0) !== $productId) {
+                $updatedCart[] = $item;
+                continue;
+            }
+
+            $found = true;
+
+            if ($quantity === 0) {
+                $removed = true;
+                continue;
+            }
+
+            $product = Product::find($productId);
             $pricePerUnit = $product
                 ? $this->resolveProductPrice($product)
                 : (float) ($item['price_per_unit'] ?? 0);
             $item['price_per_unit'] = $pricePerUnit;
-            $item['quantity'] = (int) $request->quantity;
-            $item['price'] = $request->quantity * $pricePerUnit;
-            break;
+            $item['quantity'] = $quantity;
+            $item['price'] = $quantity * $pricePerUnit;
+            $lineTotal = (float) $item['price'];
+            $updatedCart[] = $item;
+        }
+
+        if (!$found) {
+            return $this->quantityUpdateFailure($request, 'Item not found', 404);
+        }
+
+        $guestCartForTotals = array_values($updatedCart);
+        Cookie::queue('cart', json_encode($guestCartForTotals), 60 * 24 * 7);
+    }
+
+    $totals = $this->computeCartTotals($guestCartForTotals);
+
+    if ($request->expectsJson() || $request->ajax()) {
+        return response()->json([
+            'ok' => true,
+            'product_id' => $productId,
+            'qty' => $removed ? 0 : $quantity,
+            'removed' => $removed,
+            'line_total' => round($lineTotal, 2),
+            'line_total_formatted' => number_format($lineTotal, 2),
+            'grand_total' => round($totals['grand_total'], 2),
+            'grand_total_formatted' => number_format($totals['grand_total'], 2),
+            'total_items' => $totals['total_items'],
+            'cart_count' => $totals['total_items'],
+            'message' => $removed ? 'Item removed from cart!' : 'Quantity updated successfully',
+        ]);
+    }
+
+    return redirect()
+        ->route('cart-page')
+        ->with('success', $removed ? 'Item removed from cart!' : 'Quantity updated successfully');
+}
+
+protected function quantityUpdateFailure(Request $request, string $message, int $status = 404)
+{
+    if ($request->expectsJson() || $request->ajax()) {
+        return response()->json([
+            'ok' => false,
+            'message' => $message,
+        ], $status);
+    }
+
+    return redirect()->route('cart-page')->with('error', $message);
+}
+
+protected function computeCartTotals(?array $guestCart = null): array
+{
+    $grandTotal = 0.0;
+    $totalItems = 0;
+
+    if (Auth::guard('local')->check()) {
+        $items = Cart::where('user_id', Auth::guard('local')->id())->get();
+        foreach ($items as $item) {
+            $grandTotal += (float) $item->total_price;
+            $totalItems += (int) $item->qty;
+        }
+    } else {
+        $cart = $guestCart;
+        if ($cart === null) {
+            $cart = json_decode(Cookie::get('cart', '[]'), true);
+        }
+        if (!is_array($cart)) {
+            $cart = [];
+        }
+
+        foreach ($cart as $item) {
+            $grandTotal += (float) ($item['price'] ?? 0);
+            $totalItems += (int) ($item['quantity'] ?? 0);
         }
     }
 
-    Cookie::queue('cart', json_encode(array_values($cart)), 60 * 24 * 7);
-
-    return response()->json(['message' => 'Quantity updated successfully']);
+    return [
+        'grand_total' => $grandTotal,
+        'total_items' => $totalItems,
+    ];
 }
 
     protected function resolveProductPrice(Product $product): float
