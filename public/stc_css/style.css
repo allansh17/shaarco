@@ -4,14 +4,25 @@
 
 
   /*== Important Css ==*/
-  body, html {font-family: 'Cairo', Arial, sans-serif;
+  /* Arabic / RTL default: IBM Plex Sans Arabic as primary text font.
+     Icon fonts (.fa/.fas/.far/.fab/.bi/.material-icons) keep their own families. */
+  body, html,
+  html[lang="ar"],
+  html[lang="ar"] body,
+  html[dir="rtl"],
+  html[dir="rtl"] body {
+    font-family: 'IBM Plex Sans Arabic', Arial, sans-serif;
     font-weight: 500;
     text-align: right;
-    direction: rtl;}
+    direction: rtl;
+  }
 
+  /* English / LTR: Latin stack first, then IBM Plex for any Arabic product copy */
   html[dir="ltr"],
-  html[dir="ltr"] body {
-    font-family: 'Roboto', Arial, sans-serif;
+  html[dir="ltr"] body,
+  html[lang="en"],
+  html[lang="en"] body {
+    font-family: 'Roboto', 'IBM Plex Sans Arabic', Arial, sans-serif;
     font-weight: 400;
     text-align: left;
     direction: ltr;
@@ -1871,7 +1882,7 @@ button.btn.btn-default.btn-number {
 .product_dis h3 {
     direction: rtl;
     text-align: right;
-    font-family: 'Cairo', Arial, sans-serif;
+    font-family: 'IBM Plex Sans Arabic', Arial, sans-serif;
 }
 .product_dis #pills-contact,
 .product_dis #pills-contact h3 {
