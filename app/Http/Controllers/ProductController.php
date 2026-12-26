@@ -127,9 +127,10 @@ public function searchproduct(Request $request)
         $orderby = $orderby ? $orderby : 'products.id';
         $order = $order ? $order : 'desc';
         if ($search && !empty($search)) {
+            $search = trim($search);
             $q->where(function ($query) use ($search) {
                 $query->where('products.name', 'LIKE', '%' . $search . '%')
-                ->where('products.code', 'LIKE', '%' . $search . '%');
+                    ->orWhere('products.code', 'LIKE', '%' . $search . '%');
             });
         }
         if (isset($request['status']) && $request['status'] != '') {
@@ -139,11 +140,15 @@ public function searchproduct(Request $request)
             $q->where('products.stock_status', $request['stock_status']);
         }
 
+        // Admin Product Management search box (name_s → request name): match name OR code.
         if (isset($request['name']) && !empty($request['name'])) {
-            $search_all = $request['name'];
-            $q->where(function ($query) use ($search_all) {
-                $query->where('products.name', 'LIKE', '%' . $search_all . '%');
-            });
+            $search_all = trim($request['name']);
+            if ($search_all !== '') {
+                $q->where(function ($query) use ($search_all) {
+                    $query->where('products.name', 'LIKE', '%' . $search_all . '%')
+                        ->orWhere('products.code', 'LIKE', '%' . $search_all . '%');
+                });
+            }
         }
 
 
