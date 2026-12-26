@@ -85,6 +85,7 @@ return [
     'cart_code' => 'الكود',
     'cart_remove' => 'إزالة',
     'cart_summary' => 'ملخص السلة',
+    'cart_summary_hint' => '(نسخ · واتساب · طباعة)',
     'cart_summary_copy' => 'نسخ الملخص',
     'cart_summary_copied' => 'تم النسخ!',
     'cart_summary_whatsapp' => 'إرسال عبر واتساب',

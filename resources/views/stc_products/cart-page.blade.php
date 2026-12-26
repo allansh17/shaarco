@@ -111,7 +111,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 10px;
         width: 100%;
         border: 1.5px solid #3887CD;
         background: #fff;
@@ -119,7 +119,8 @@
         font-weight: 600;
         padding: 10px 14px;
         border-radius: 6px;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        text-align: start;
     }
     .btn-cart-summary:hover,
     .btn-cart-summary:focus {
@@ -128,6 +129,40 @@
     }
     .btn-cart-summary i {
         font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .btn-cart-summary-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+        line-height: 1.25;
+    }
+    .btn-cart-summary-label {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    .btn-cart-summary-hint {
+        font-weight: 400;
+        font-size: 0.75rem;
+        color: #929FA5;
+        letter-spacing: 0.01em;
+    }
+    .btn-cart-summary:hover .btn-cart-summary-hint,
+    .btn-cart-summary:focus .btn-cart-summary-hint {
+        color: rgba(255, 255, 255, 0.85);
+    }
+    @media (min-width: 480px) {
+        .btn-cart-summary-text {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px 8px;
+        }
+        .btn-cart-summary-hint {
+            font-size: 0.8rem;
+        }
     }
     button.btn.btn-cart {
         background: #3887CD;
@@ -145,23 +180,52 @@
         color: #fff;
     }
 
-    /* Summary modal */
+    /* Summary modal — pinned actions, scrollable items */
     #cartSummaryModal .modal-dialog {
         max-width: 560px;
+        margin: 0.75rem auto;
+        max-height: min(82dvh, calc(100vh - 5.5rem));
     }
     #cartSummaryModal .modal-content {
         border-radius: 10px;
         overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        max-height: min(82dvh, calc(100vh - 5.5rem));
     }
     #cartSummaryModal .modal-header {
         display: flex;
         align-items: center;
         gap: 12px;
+        flex: 0 0 auto;
     }
     #cartSummaryModal .modal-header .btn-close {
         margin: 0;
         margin-inline-start: auto;
         flex-shrink: 0;
+    }
+    #cartSummaryModal .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 12px;
+    }
+    #cartSummaryModal .cart-summary-actions-footer {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 12px;
+        margin: 0;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid #E4E7E9;
+        background: #fff;
+    }
+    #cartSummaryModal .cart-summary-actions-footer .btn-secondary {
+        width: 100%;
     }
     .cart-summary-header {
         display: flex;
@@ -170,7 +234,7 @@
         gap: 12px;
         padding-bottom: 12px;
         border-bottom: 1px solid #E4E7E9;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
     }
     .cart-summary-brand {
         display: flex;
@@ -197,8 +261,8 @@
         list-style: none;
         margin: 0;
         padding: 0;
-        max-height: min(340px, 45vh);
-        overflow-y: auto;
+        max-height: none;
+        overflow: visible;
     }
     .cart-summary-list li {
         padding: 12px 0;
@@ -209,7 +273,7 @@
     }
     .cart-summary-item-top {
         display: flex;
-        gap: 8px;
+        gap: 10px;
         align-items: flex-start;
     }
     .cart-summary-index {
@@ -217,12 +281,31 @@
         font-weight: 700;
         color: #3887CD;
         min-width: 1.5rem;
+        unicode-bidi: isolate;
+    }
+    .cart-summary-thumb {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        flex-shrink: 0;
+        border: 1px solid #E4E7E9;
+        border-radius: 6px;
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    .cart-summary-item-body {
+        min-width: 0;
+        flex: 1;
     }
     .cart-summary-item-name {
         font-weight: 600;
         color: #191C1F;
         word-break: break-word;
         overflow-wrap: anywhere;
+    }
+    .cart-summary-item-name bdi {
+        unicode-bidi: isolate;
     }
     .cart-summary-item-code {
         display: block;
@@ -232,14 +315,13 @@
     }
     .cart-summary-item-math {
         margin-top: 6px;
-        padding-inline-start: calc(1.5rem + 8px);
         font-size: 0.9rem;
         color: #5F6C72;
         font-variant-numeric: tabular-nums;
     }
     .cart-summary-footer {
-        margin-top: 16px;
-        padding-top: 14px;
+        margin-top: 12px;
+        padding-top: 12px;
         border-top: 1px solid #E4E7E9;
         display: flex;
         flex-direction: column;
@@ -266,7 +348,8 @@
         display: grid;
         grid-template-columns: 1fr;
         gap: 8px;
-        margin-top: 16px;
+        margin: 0;
+        width: 100%;
     }
     @media (min-width: 480px) {
         .cart-summary-actions {
@@ -285,6 +368,19 @@
         border: 1px solid transparent;
         font-size: 0.9rem;
         white-space: nowrap;
+        text-decoration: none !important;
+        box-sizing: border-box;
+        cursor: pointer;
+    }
+    a.cart-summary-action-btn.is-whatsapp,
+    a.cart-summary-action-btn.is-whatsapp:visited {
+        background: #25D366;
+        color: #fff !important;
+    }
+    a.cart-summary-action-btn.is-whatsapp:hover,
+    a.cart-summary-action-btn.is-whatsapp:focus {
+        background: #1ebe57;
+        color: #fff !important;
     }
     .cart-summary-action-btn.is-copy {
         background: #F2F4F5;
@@ -575,9 +671,39 @@
             border-bottom: 1px solid #E4E7E9;
             page-break-inside: avoid;
         }
+        .print-quote-item-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .print-quote-index {
+            flex-shrink: 0;
+            font-weight: 700;
+            color: #3887CD;
+            min-width: 1.5rem;
+            unicode-bidi: isolate;
+        }
+        .print-quote-thumb {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            flex-shrink: 0;
+            border: 1px solid #E4E7E9;
+            border-radius: 6px;
+            background: #fff;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+        .print-quote-item-body {
+            min-width: 0;
+            flex: 1;
+        }
         .print-quote-item-name {
             font-weight: 700;
             font-size: 14px;
+        }
+        .print-quote-item-name bdi {
+            unicode-bidi: isolate;
         }
         .print-quote-item-code {
             font-size: 12px;
@@ -587,6 +713,10 @@
         .print-quote-item-math {
             margin-top: 4px;
             font-size: 13px;
+        }
+        .print-quote img {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
         }
         .print-quote-totals {
             border-top: 2px solid #191C1F;
@@ -665,23 +795,25 @@
                                                                 $lineTotal = (float) $item['price'];
                                                                 $productCode = trim((string) ($item['code'] ?? ''));
                                                             @endphp
+                                                            @php
+                                                                $thumbUrl = !empty($item['product_image'])
+                                                                    ? asset('uploads/product/product_image/' . $item['product_image'])
+                                                                    : asset('stc_css/images/shaarco-logo.png');
+                                                            @endphp
                                                             <tr class="cart-item-row"
                                                                 data-product-id="{{ $item['product_id'] }}"
                                                                 data-name="{{ $item['name'] }}"
                                                                 data-code="{{ $productCode }}"
+                                                                data-image="{{ $thumbUrl }}"
                                                                 data-unit-price="{{ number_format($unitPrice, 2, '.', '') }}"
                                                                 data-line-total="{{ number_format($lineTotal, 2, '.', '') }}">
                                                                 <td class="cart-td-product">
                                                                     <div class="cart-product-cell">
-                                                                        @if(!empty($item['product_image']))
-                                                                            <img src="{{ asset('uploads/product/product_image/' . $item['product_image']) }}"
-                                                                                alt="{{ $item['name'] }}"
-                                                                                class="cart-product-thumb">
-                                                                        @else
-                                                                            <img src="{{ asset('stc_css/images/shaarco-logo.png') }}"
-                                                                                alt=""
-                                                                                class="cart-product-thumb">
-                                                                        @endif
+                                                                        <img src="{{ $thumbUrl }}"
+                                                                            alt="{{ $item['name'] }}"
+                                                                            class="cart-product-thumb"
+                                                                            loading="eager"
+                                                                            decoding="sync">
                                                                         <div class="cart-product-meta">
                                                                             <span class="cart-product-name">{{ $item['name'] }}</span>
                                                                             @if($productCode !== '')
@@ -782,7 +914,10 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#cartSummaryModal">
                                         <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
-                                        <span>{{ __('shop.cart_summary') }}</span>
+                                        <span class="btn-cart-summary-text">
+                                            <span class="btn-cart-summary-label">{{ __('shop.cart_summary') }}</span>
+                                            <span class="btn-cart-summary-hint">{{ __('shop.cart_summary_hint') }}</span>
+                                        </span>
                                     </button>
                                     @if(Auth::guard('local')->check())
                                         <button type="button" class="btn btn-cart w-100" id="openInquiryModal" data-bs-toggle="modal" data-bs-target="#inquiryModal">
@@ -901,7 +1036,7 @@
 
             @if(!empty($cart))
             <div class="modal fade" id="cartSummaryModal" tabindex="-1" aria-labelledby="cartSummaryModalLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="cartSummaryModalLabel">{{ __('shop.cart_summary') }}</h5>
@@ -928,22 +1063,25 @@
                                     <strong id="cartSummaryGrandTotal">₪ 0.00</strong>
                                 </div>
                             </div>
+                        </div>
+                        <div class="modal-footer cart-summary-actions-footer">
                             <div class="cart-summary-actions">
                                 <button type="button" class="cart-summary-action-btn is-copy" id="cartSummaryCopyBtn">
                                     <i class="fa-regular fa-copy" aria-hidden="true"></i>
                                     <span class="cart-summary-copy-label">{{ __('shop.cart_summary_copy') }}</span>
                                 </button>
-                                <button type="button" class="cart-summary-action-btn is-whatsapp" id="cartSummaryWhatsappBtn">
+                                {{-- Real wa.me link (same pattern as product WhatsApp buttons) — no window.open --}}
+                                <a class="cart-summary-action-btn is-whatsapp"
+                                   id="cartSummaryWaLink"
+                                   href="https://wa.me/{{ $storeWhatsapp }}">
                                     <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                                     <span>{{ __('shop.cart_summary_whatsapp') }}</span>
-                                </button>
+                                </a>
                                 <button type="button" class="cart-summary-action-btn is-print" id="cartSummaryPrintBtn">
                                     <i class="fa-solid fa-print" aria-hidden="true"></i>
                                     <span>{{ __('shop.cart_summary_print') }}</span>
                                 </button>
                             </div>
-                        </div>
-                        <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('shop.close') }}</button>
                         </div>
                     </div>
@@ -1193,9 +1331,19 @@
                 unit = 0;
             }
             var line = unit * qty;
+            // Prefer the already-loaded cart thumb so print preview shows images immediately
+            var thumbEl = row.querySelector('img.cart-product-thumb');
+            var image = '';
+            if (thumbEl) {
+                image = thumbEl.currentSrc || thumbEl.src || '';
+            }
+            if (!image) {
+                image = row.getAttribute('data-image') || logoUrl;
+            }
             items.push({
                 name: row.getAttribute('data-name') || '',
                 code: row.getAttribute('data-code') || '',
+                image: image,
                 qty: qty,
                 unit: unit,
                 line: line
@@ -1241,16 +1389,19 @@
         items.forEach(function (item, index) {
             totalQty += item.qty;
             grand += item.line;
+            var imgSrc = item.image || logoUrl;
             html += '<li>';
             html += '<div class="cart-summary-item-top">';
             html += '<span class="cart-summary-index">' + (index + 1) + '.</span>';
-            html += '<div>';
-            html += '<div class="cart-summary-item-name">' + escapeHtml(item.name) + '</div>';
+            html += '<img class="cart-summary-thumb" src="' + escapeHtml(imgSrc) + '" alt="" width="48" height="48" loading="eager" decoding="sync">';
+            html += '<div class="cart-summary-item-body">';
+            // <bdi> keeps Arabic product names from flipping the "1." index via bidi reordering
+            html += '<div class="cart-summary-item-name"><bdi>' + escapeHtml(item.name) + '</bdi></div>';
             if (item.code) {
                 html += '<span class="cart-summary-item-code">' + escapeHtml(i18n.codeLabel) + ': ' + escapeHtml(item.code) + '</span>';
             }
-            html += '</div></div>';
             html += '<div class="cart-summary-item-math">' + item.qty + ' × ' + formatMoney(item.unit) + ' = ' + formatMoney(item.line) + '</div>';
+            html += '</div></div>';
             html += '</li>';
         });
         list.innerHTML = html;
@@ -1269,12 +1420,18 @@
         items.forEach(function (item, index) {
             totalQty += item.qty;
             grand += item.line;
+            var imgSrc = item.image || logoUrl;
             listHtml += '<li>';
-            listHtml += '<div class="print-quote-item-name">' + (index + 1) + '. ' + escapeHtml(item.name) + '</div>';
+            listHtml += '<div class="print-quote-item-row">';
+            listHtml += '<span class="print-quote-index">' + (index + 1) + '.</span>';
+            listHtml += '<img class="print-quote-thumb" src="' + escapeHtml(imgSrc) + '" alt="" width="48" height="48" loading="eager" decoding="sync">';
+            listHtml += '<div class="print-quote-item-body">';
+            listHtml += '<div class="print-quote-item-name"><bdi>' + escapeHtml(item.name) + '</bdi></div>';
             if (item.code) {
                 listHtml += '<div class="print-quote-item-code">' + escapeHtml(i18n.codeLabel) + ': ' + escapeHtml(item.code) + '</div>';
             }
             listHtml += '<div class="print-quote-item-math">' + item.qty + ' × ' + formatMoney(item.unit) + ' = ' + formatMoney(item.line) + '</div>';
+            listHtml += '</div></div>';
             listHtml += '</li>';
         });
 
@@ -1349,17 +1506,52 @@
         }, 2000);
     }
 
+    function updateWhatsappLink(items) {
+        var waLink = document.getElementById('cartSummaryWaLink');
+        if (!waLink) {
+            return;
+        }
+        var text = buildPlainText(items || readCartItemsLive());
+        waLink.setAttribute('href', 'https://wa.me/' + storeWhatsapp + '?text=' + encodeURIComponent(text));
+    }
+
     function refreshSummaryUi() {
         var items = readCartItemsLive();
         renderSummaryModal(items);
         renderPrintRoot(items);
+        updateWhatsappLink(items);
         return items;
+    }
+
+    function waitForPrintImages() {
+        var root = document.getElementById('cartSummaryPrintRoot');
+        if (!root) {
+            return Promise.resolve();
+        }
+        var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
+        if (!imgs.length) {
+            return Promise.resolve();
+        }
+        return Promise.all(imgs.map(function (img) {
+            if (img.complete && img.naturalWidth > 0) {
+                return Promise.resolve();
+            }
+            return new Promise(function (resolve) {
+                var done = function () {
+                    img.removeEventListener('load', done);
+                    img.removeEventListener('error', done);
+                    resolve();
+                };
+                img.addEventListener('load', done);
+                img.addEventListener('error', done);
+            });
+        }));
     }
 
     document.addEventListener('DOMContentLoaded', function () {
         var modalEl = document.getElementById('cartSummaryModal');
         var copyBtn = document.getElementById('cartSummaryCopyBtn');
-        var waBtn = document.getElementById('cartSummaryWhatsappBtn');
+        var waLink = document.getElementById('cartSummaryWaLink');
         var printBtn = document.getElementById('cartSummaryPrintBtn');
 
         if (modalEl) {
@@ -1379,20 +1571,32 @@
             });
         }
 
-        if (waBtn) {
-            waBtn.addEventListener('click', function () {
-                var text = buildPlainText(refreshSummaryUi());
-                var url = 'https://wa.me/' + storeWhatsapp + '?text=' + encodeURIComponent(text);
-                window.open(url, '_blank', 'noopener');
+        // Keep href fresh on tap; use same-window navigation (reliable in Android WebView)
+        if (waLink) {
+            waLink.addEventListener('click', function (e) {
+                refreshSummaryUi();
+                var href = waLink.getAttribute('href') || '';
+                if (!href || href.indexOf('wa.me') === -1) {
+                    e.preventDefault();
+                    return;
+                }
+                // Prefer native navigation over window.open (blocked in many WebViews)
+                e.preventDefault();
+                window.location.href = href;
             });
         }
 
         if (printBtn) {
             printBtn.addEventListener('click', function () {
                 refreshSummaryUi();
-                window.print();
+                waitForPrintImages().then(function () {
+                    window.print();
+                });
             });
         }
+
+        // Seed WhatsApp href even before first open
+        updateWhatsappLink();
     });
 })();
 </script>
