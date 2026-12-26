@@ -303,6 +303,7 @@ class FrontendController extends Controller
                 $cart[] = [
                     'product_id' => $item->product_id,
                     'name' => $product->name ?? '',
+                    'code' => $product->code ?? '',
                     'product_image' => $product->product_image ?? '',
                     'price' => (float) $item->total_price,
                     'quantity' => (int) $item->qty,
@@ -700,6 +701,7 @@ public function updateQuantity(Request $request)
             $cart[] = [
                 'product_id' => $item['product_id'],
                 'name' => $product->name ?? '',
+                'code' => $product->code ?? '',
                 'product_image' => $product->product_image ?? '',
                 'price' => $lineTotal,
                 'quantity' => $qty,
