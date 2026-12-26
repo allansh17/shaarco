@@ -17,7 +17,7 @@ class NewProductBadgeTest extends TestCase
         $this->assertArrayHasKey('out_of_stock', $ar);
     }
 
-    public function test_new_badge_partial_renders_for_new_in_stock_product()
+    public function test_new_badge_partial_renders_diagonal_ribbon_for_new_in_stock_product()
     {
         $product = (object) [
             'new_products' => 'yes',
@@ -27,11 +27,11 @@ class NewProductBadgeTest extends TestCase
         $html = view('stc_products.partials.new-badge', compact('product'))->render();
 
         $this->assertStringContainsString('product-new-badge', $html);
-        $this->assertStringNotContainsString('product-new-badge--opposite', $html);
+        $this->assertStringContainsString('product-new-badge__text', $html);
         $this->assertStringContainsString(__('shop.badge_new'), $html);
     }
 
-    public function test_new_badge_moves_when_product_is_out_of_stock()
+    public function test_new_badge_hidden_when_product_is_out_of_stock()
     {
         $product = (object) [
             'new_products' => 'yes',
@@ -40,8 +40,7 @@ class NewProductBadgeTest extends TestCase
 
         $html = view('stc_products.partials.new-badge', compact('product'))->render();
 
-        $this->assertStringContainsString('product-new-badge', $html);
-        $this->assertStringContainsString('product-new-badge--opposite', $html);
+        $this->assertSame('', trim($html));
     }
 
     public function test_new_badge_hidden_when_product_is_not_new()

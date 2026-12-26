@@ -263,11 +263,7 @@
             <div class="col-md-5">
                 <div class="card_images">
                     <div class="demo">
-                        @if((string) ($productdetails->new_products ?? '') === 'yes' && (string) ($productdetails->stock_status ?? '1') !== '0')
-                            <span class="product-new-badge" aria-label="{{ __('shop.badge_new') }}">{{ __('shop.badge_new') }}</span>
-                        @elseif((string) ($productdetails->new_products ?? '') === 'yes')
-                            <span class="product-new-badge product-new-badge--opposite" aria-label="{{ __('shop.badge_new') }}">{{ __('shop.badge_new') }}</span>
-                        @endif
+                        @include('stc_products.partials.new-badge', ['product' => $productdetails])
                         <ul id="lightSlider">
                             <!-- Main Display Image (First Item) -->
                           <li data-thumb="{{ asset('uploads/product/product_image/' . $productdetails->product_image) }}">
