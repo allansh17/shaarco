@@ -137,6 +137,8 @@ return [
     'product_video' => 'فيديو',
     'whatsapp_ask' => 'واتساب',
     'whatsapp_inquire' => 'اريد الاستفسار عن هذا المنتج من موقعكم الالكتروني',
+    'badge_new' => 'جديد',
+    'out_of_stock' => 'نفد من المخزون',
 
     // سياسة الخصوصية وحذف الحساب (متطلبات متجر Google Play)
     'privacy_policy' => 'سياسة الخصوصية',

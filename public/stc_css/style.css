@@ -863,6 +863,7 @@ button.btn.btn-hero svg{
 }
 
 .product_img {
+    position: relative;
     max-height: 270px;
     height: 270px;
     overflow: hidden;
@@ -870,6 +871,73 @@ button.btn.btn-hero svg{
     text-align: center;
 }
 .product_img img { height: 100%; object-fit: contain;}
+
+/* NEW product corner badge — LTR: top-left, RTL: top-right via inset-inline-start */
+.product-new-badge {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    z-index: 6;
+    display: inline-block;
+    background: #0070CF;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    padding: 5px 9px;
+    border-end-end-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 112, 207, 0.35);
+    pointer-events: none;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+/* Keep clear of centered Out-of-Stock overlays */
+.product-new-badge--opposite {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: 6px;
+}
+.product-new-pill {
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-start: 8px;
+    background: #0070CF;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    padding: 3px 9px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.product_details .card_images,
+.product_details .card_images .demo,
+.imag_offer {
+    position: relative;
+}
+.product_details .product-new-badge {
+    top: 10px;
+    inset-inline-start: 10px;
+    font-size: 11px;
+    padding: 6px 11px;
+    border-radius: 4px;
+    border-end-end-radius: 4px;
+}
+@media (max-width: 576px) {
+    .product-new-badge {
+        font-size: 9px;
+        padding: 4px 7px;
+    }
+    .product-new-pill {
+        font-size: 10px;
+        padding: 2px 7px;
+        margin-inline-start: 6px;
+    }
+}
 .product_con {
     padding: 14px;
 }
@@ -969,11 +1037,16 @@ a.btn-whatsapp:hover {
     width: 50%;
 }
 .imag_offer {
+    position: relative;
     width: 50%;
     max-height: 320px;
     overflow: hidden;
     height: 320px;
     padding-right: 20px;
+}
+.imag_offer .product-new-badge {
+    top: 8px;
+    inset-inline-start: 8px;
 }
 
   .imag_offer img{  height: 100%;

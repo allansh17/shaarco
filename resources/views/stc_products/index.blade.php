@@ -388,6 +388,7 @@
                             <a href="{{ route('productdetails', $product->id) }}">
                                 <div class="product_img">
                                     <img src="{{asset('uploads/product/product_image/' . $product->product_image)}}" alt="">
+                                    @include('stc_products.partials.new-badge', ['product' => $product])
                                 </div>
                                 <div class="product_con">
                                     <h6>{{$product->category_name}}</h6>
@@ -502,7 +503,12 @@
                             <div class="d-flex">
 
                                 <div class="offer_contant">
-                                    <h2>{{$product->name}}</h2>
+                                    <h2>
+                                        {{$product->name}}
+                                        @if((string) ($product->new_products ?? '') === 'yes')
+                                            <span class="product-new-pill" aria-label="{{ __('shop.badge_new') }}">{{ __('shop.badge_new') }}</span>
+                                        @endif
+                                    </h2>
                                     @if(Auth::guard('local')->check() && Auth::guard('local')->user()->user_type == "loyal")
                                         <div class="product_price">{{$product->loyal_price}}</div>
                                     @elseif(Auth::guard('local')->check() && Auth::guard('local')->user()->user_type == "wholesaler")
@@ -514,6 +520,7 @@
                                 </div>
                                 <div class="imag_offer">
                                     <img src="{{asset('uploads/product/product_image/' . $product->product_image)}}" alt="">
+                                    @include('stc_products.partials.new-badge', ['product' => $product])
                                 </div>
 
                             </div>

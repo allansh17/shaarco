@@ -99,6 +99,22 @@
     filter: grayscale(100%); /* Convert to grayscale for better effect */
     pointer-events: none; /* Disable interactions */
 }
+.out-of-stock-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    background: rgba(220, 53, 69, 0.92);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
 
 /* Fix for lightSlider image zooming issue */
 #mainDisplay {
@@ -247,6 +263,11 @@
             <div class="col-md-5">
                 <div class="card_images">
                     <div class="demo">
+                        @if((string) ($productdetails->new_products ?? '') === 'yes' && (string) ($productdetails->stock_status ?? '1') !== '0')
+                            <span class="product-new-badge" aria-label="{{ __('shop.badge_new') }}">{{ __('shop.badge_new') }}</span>
+                        @elseif((string) ($productdetails->new_products ?? '') === 'yes')
+                            <span class="product-new-badge product-new-badge--opposite" aria-label="{{ __('shop.badge_new') }}">{{ __('shop.badge_new') }}</span>
+                        @endif
                         <ul id="lightSlider">
                             <!-- Main Display Image (First Item) -->
                           <li data-thumb="{{ asset('uploads/product/product_image/' . $productdetails->product_image) }}">
@@ -311,7 +332,12 @@
 
             <div class="col-md-7">
                 <div class="product_de_text">
-                    <h2>{{ $productdetails->name }}</h2>
+                    <h2>
+                        {{ $productdetails->name }}
+                        @if((string) ($productdetails->new_products ?? '') === 'yes')
+                            <span class="product-new-pill" aria-label="{{ __('shop.badge_new') }}">{{ __('shop.badge_new') }}</span>
+                        @endif
+                    </h2>
                     <p>{{ $productdetails->overview }}</p>
                     <div class="product_man">
                         <div class="lable_pr"><label>كود المنتج:</label> {{ $productdetails->code }}</div>
@@ -517,8 +543,9 @@
                             <a href="{{ url('productdetails') }}/{{ $product->id }}">
                               <div class="product_img {{ $product->stock_status == 0 ? 'out-of-stock' : '' }}">
     <img src="{{ asset('uploads/product/product_image/' . $product->product_image) }}" alt="">
+    @include('stc_products.partials.new-badge', ['product' => $product])
     @if($product->stock_status == 0)
-        <div class="out-of-stock-text">Out of Stock</div>
+        <div class="out-of-stock-text">{{ __('shop.out_of_stock') }}</div>
     @endif
 </div>
 
