@@ -78,6 +78,8 @@ return [
     'cart_empty' => 'سلة التسوق فارغة.',
     'clear_cart' => 'تفريغ السلة',
     'clear_cart_confirm' => 'هل تريد تفريغ جميع المنتجات من السلة؟',
+    'clear_cart_cancel' => 'لا / إلغاء',
+    'clear_cart_yes' => 'نعم، تفريغ السلة',
     'cart_cleared' => 'تم تفريغ السلة بنجاح.',
     'back_to_store' => 'العودة إلى المتجر',
     'cart_totals' => 'مجموع البطاقات',

@@ -35,8 +35,23 @@ class ClearCartTest extends TestCase
         $this->assertSame('تفريغ السلة', $ar['clear_cart']);
         $this->assertSame('Clear all items from your cart?', $en['clear_cart_confirm']);
         $this->assertSame('هل تريد تفريغ جميع المنتجات من السلة؟', $ar['clear_cart_confirm']);
+        $this->assertSame('No / Cancel', $en['clear_cart_cancel']);
+        $this->assertSame('لا / إلغاء', $ar['clear_cart_cancel']);
+        $this->assertSame('Yes, Clear Cart', $en['clear_cart_yes']);
+        $this->assertSame('نعم، تفريغ السلة', $ar['clear_cart_yes']);
         $this->assertArrayHasKey('cart_cleared', $en);
         $this->assertArrayHasKey('cart_cleared', $ar);
+    }
+
+    public function test_cart_page_uses_in_page_clear_modal_not_window_confirm()
+    {
+        $blade = file_get_contents(resource_path('views/stc_products/cart-page.blade.php'));
+
+        $this->assertStringContainsString('id="clearCartModal"', $blade);
+        $this->assertStringContainsString('data-bs-target="#clearCartModal"', $blade);
+        $this->assertStringContainsString('route(\'clear_cart\')', $blade);
+        $this->assertStringNotContainsString('window.confirm', $blade);
+        $this->assertStringNotContainsString('onsubmit="return confirm', $blade);
     }
 
     public function test_guest_can_clear_cookie_cart()
