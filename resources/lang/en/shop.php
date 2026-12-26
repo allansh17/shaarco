@@ -85,6 +85,7 @@ return [
     'cart_code' => 'Code',
     'cart_remove' => 'Remove',
     'cart_summary' => 'Cart Summary',
+    'cart_summary_hint' => '(Copy · WhatsApp · Print)',
     'cart_summary_copy' => 'Copy Summary',
     'cart_summary_copied' => 'Copied!',
     'cart_summary_whatsapp' => 'Send on WhatsApp',
