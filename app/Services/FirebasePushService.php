@@ -653,7 +653,9 @@ class FirebasePushService
 
         $data = [];
         if ($targetUrl !== '') {
+            // ShaarCo Android (v1.0.20+) opens either key inside the WebView.
             $data['url'] = $targetUrl;
+            $data['link'] = $targetUrl;
         }
 
         $androidNotification = [

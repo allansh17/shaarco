@@ -19,7 +19,9 @@ use App\Models\ProductOrder;
 
 
 use Illuminate\Http\Request;
+use App\Models\StaffOrderAccess;
 use App\Services\SimpleCaptchaService;
+use App\Services\StaffOrderPushNotifier;
 use App\Services\TwilioWhatsAppService;
 use PhpParser\Node\Expr\Cast\Object_;
 use Auth;
@@ -287,12 +289,20 @@ class FrontendController extends Controller
             $address = null;
         }
 
+        $hasStaffOrderAccess = false;
+        try {
+            $hasStaffOrderAccess = StaffOrderAccess::grantsAccessTo((int) $customer->id);
+        } catch (\Throwable $e) {
+            $hasStaffOrderAccess = false;
+        }
+
         return view('stc_products.profile', compact(
             'customer',
             'inquiries',
             'address',
             'brands',
-            'categorys'
+            'categorys',
+            'hasStaffOrderAccess'
         ));
     }
 
@@ -607,6 +617,17 @@ class FrontendController extends Controller
         }
     } catch (\Throwable $e) {
         Log::warning('Twilio WhatsApp alert skipped after saveInquiry', [
+            'checkout_id' => $checkout->id ?? null,
+            'message' => $e->getMessage(),
+        ]);
+    }
+
+    // Instant FCM push to Staff Orders Access devices only (never blocks checkout)
+    try {
+        $customer = $userId ? Auth::guard('local')->user() : null;
+        app(StaffOrderPushNotifier::class)->notifyNewOrder($checkout, $customer);
+    } catch (\Throwable $e) {
+        Log::warning('Staff order FCM push skipped after saveInquiry', [
             'checkout_id' => $checkout->id ?? null,
             'message' => $e->getMessage(),
         ]);

@@ -160,6 +160,7 @@ class FirebasePushServiceTest extends TestCase
                 && ($message['notification']['body'] ?? null) === 'Up to 20% off'
                 && ($message['notification']['image'] ?? null) === 'https://shaar.ps/uploads/demo.jpg'
                 && ($message['data']['url'] ?? null) === 'https://shaar.ps/product/demo'
+                && ($message['data']['link'] ?? null) === 'https://shaar.ps/product/demo'
                 && ($message['android']['notification']['channel_id'] ?? null) === 'shaarco_general'
                 && $request->hasHeader('Authorization', 'Bearer ya29.test-access-token');
         });

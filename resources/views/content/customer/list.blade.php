@@ -397,6 +397,7 @@
                                     <th>{{ __('Phone No.')}}</th>
                                     <th>{{ __('Type of customer')}}</th>
                                     <th>{{ __('Status')}}</th>
+                                    <th>{{ __('Staff Orders')}}</th>
                                     <th>{{ __('Created At')}}</th>
                                     <th>{{ __('Action')}}</th>
                                 </tr>
@@ -510,6 +511,9 @@
                         mData: 'status'
                     },
                     {
+                        mData: 'staff_access'
+                    },
+                    {
                         mData: 'created_at'
                     },
 
@@ -520,7 +524,7 @@
                     //add attribute on column using id or attribute 
                     "aoColumnDefs": [{
                         "bSortable": false,
-                        'aTargets': [-1, 3]
+                        'aTargets': [-1, 3, 6]
                     },],
                     order: [
                         [0, 'desc']
@@ -761,7 +765,34 @@
                     }
                     updateItemStatus(id = id, type = 'status', value = value);
 
-                })
+                });
+
+                $(document).on('change', '.staff-access-checkbox', function () {
+                    var checkbox = this;
+                    var id = $(checkbox).data('id');
+                    var enabled = checkbox.checked ? 1 : 0;
+                    $.ajax({
+                        type: 'POST',
+                        url: "{{ route('admin.staff-order-access.toggle') }}",
+                        data: {
+                            customer_id: id,
+                            enabled: enabled,
+                            _token: '{{ csrf_token() }}'
+                        },
+                        success: function (response) {
+                            if (response.code == 200) {
+                                toastr.success(response.msg);
+                            } else {
+                                checkbox.checked = !checkbox.checked;
+                                toastr.error(response.msg || 'Failed to update Staff Orders Access');
+                            }
+                        },
+                        error: function () {
+                            checkbox.checked = !checkbox.checked;
+                            toastr.error('Failed to update Staff Orders Access');
+                        }
+                    });
+                });
             });
 
 

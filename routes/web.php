@@ -30,6 +30,8 @@ use App\Http\Controllers\MasterPageController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\Admin\companySettings;
 use App\Http\Controllers\Admin\PushNotificationController;
+use App\Http\Controllers\Admin\StaffOrderAccessController;
+use App\Http\Controllers\frontend\StaffOrderController;
 use App\Http\Controllers\Api\MobilePushController;
 use App\Http\Controllers\Api\CronJobController;
 use App\Http\Controllers\SubCategoryController;
@@ -434,6 +436,17 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('admin/push-notifications/send', [PushNotificationController::class, 'send']);
     Route::post('admin/push-notifications/{id}/delete', [PushNotificationController::class, 'destroy'])->whereNumber('id');
     Route::post('admin/push-notifications/clear', [PushNotificationController::class, 'clearAll']);
+
+    // Staff Orders Access — grant/revoke storefront accounts for /staff/orders + FCM
+    Route::get('admin/staff-order-access', [StaffOrderAccessController::class, 'index']);
+    Route::post('admin/staff-order-access/toggle', [StaffOrderAccessController::class, 'toggle'])->name('admin.staff-order-access.toggle');
+});
+
+// Restricted in-app staff orders (storefront layout; no admin chrome)
+Route::middleware(['staff.orders'])->group(function () {
+    Route::get('staff/orders', [StaffOrderController::class, 'index'])->name('staff.orders.index');
+    Route::get('staff/orders/{id}', [StaffOrderController::class, 'show'])->whereNumber('id')->name('staff.orders.show');
+    Route::post('staff/orders/{id}/status', [StaffOrderController::class, 'updateStatus'])->whereNumber('id')->name('staff.orders.status');
 });
 Route::group(['middleware' => 'can:staff_report'], function () {
     Route::get('report-management/staff', [ReportStaffController::class, 'index'])->name('report.staff');
