@@ -1196,13 +1196,45 @@ input#mobile_code {
 
 .form-area .form-group { position: relative;}
 
+/* Keep password characters clear of the show/hide eye (LTR + RTL). */
+.form-area .form-group.password-toggle > .form-control,
+.form-area .form-group:has(> .toggle-password) > .form-control {
+    padding-inline-end: 3rem;
+}
+
+html[dir="ltr"] .form-area .form-group.password-toggle > .form-control,
+html[dir="ltr"] .form-area .form-group:has(> .toggle-password) > .form-control {
+    padding-right: 3rem;
+}
+
+html[dir="rtl"] .form-area .form-group.password-toggle > .form-control,
+html[dir="rtl"] .form-area .form-group:has(> .toggle-password) > .form-control {
+    padding-left: 3rem;
+}
+
 i.toggle-password {
     position: absolute;
-    top: 15px;
-    left: 15px;
+    top: 0;
+    inset-inline-end: 12px;
+    inset-inline-start: auto;
+    height: 42px;
+    line-height: 42px;
     font-size: 13px;
     color: #76757c;
     cursor: pointer;
+    z-index: 2;
+    pointer-events: auto;
+}
+
+/* Explicit trailing-edge placement for English (LTR) and Arabic (RTL). */
+html[dir="ltr"] i.toggle-password {
+    right: 12px;
+    left: auto;
+}
+
+html[dir="rtl"] i.toggle-password {
+    left: 12px;
+    right: auto;
 }
 .iti__country-list {
     text-align: right;
