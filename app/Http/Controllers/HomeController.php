@@ -547,6 +547,15 @@ public function getproducts($id, Request $request)
         return view('stc_products.contact_us', compact('categorys','brands'));
     }
 
+    public function privacyPolicy()
+    {
+        $brands = Brands::all();
+        $categorys = Category::all();
+
+        return view('stc_products.privacy_policy', compact('categorys', 'brands'));
+    }
+
+
     public function enquirenow()
     {
         $categorys = Category::all();
