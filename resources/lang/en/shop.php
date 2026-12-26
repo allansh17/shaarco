@@ -137,6 +137,8 @@ return [
     'product_video' => 'Video',
     'whatsapp_ask' => 'WhatsApp',
     'whatsapp_inquire' => "I'd like to inquire about this product from your website",
+    'badge_new' => 'NEW',
+    'out_of_stock' => 'Out of Stock',
 
     // Privacy Policy & Account Deletion (Google Play compliance)
     'privacy_policy' => 'Privacy Policy',
