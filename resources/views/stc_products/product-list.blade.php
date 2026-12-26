@@ -138,6 +138,7 @@
                 <form method="GET" action="{{ route('products') }}" id="filter-form">
                      <!-- Hidden Input for Search Query -->
                     <input type="hidden" name="query1" id="hiddenSearchQuery" value="{{ request('query1') }}">
+                    <input type="hidden" name="filter" id="hiddenFilter" value="{{ $filter ?? request('filter', 'all') }}">
                     <div class="filter_card">
                         <h3>{{ __('shop.filter_products') }}</h3>
 
@@ -213,11 +214,12 @@
                         <div class="d-flex">
                         <h5>{{ __('shop.sort_by') }}</h5>
                         <div class="short_by_f">
-                            <select class="form-select" id="filterSelect" aria-label="Default select example"
-                                onchange="filterProducts()">
-                                <option value="all">All Products</option>
-                                <option value="best_seller">Best Seller</option>
-                                <option value="new_products">Most Popular</option>
+                            @php $activeFilter = $filter ?? request('filter', 'all'); @endphp
+                            <select class="form-select" id="filterSelect" aria-label="{{ __('shop.sort_by') }}"
+                                onchange="applyProductFilter(this.value)">
+                                <option value="all" {{ $activeFilter === 'all' ? 'selected' : '' }}>{{ __('shop.filter_all_products') }}</option>
+                                <option value="best_seller" {{ $activeFilter === 'best_seller' ? 'selected' : '' }}>{{ __('shop.filter_best_sellers') }}</option>
+                                <option value="new_products" {{ $activeFilter === 'new_products' ? 'selected' : '' }}>{{ __('shop.filter_new_arrivals') }}</option>
                             </select>
 
                         </div>
@@ -234,7 +236,7 @@
                             </div>
                         @else
                         @foreach($allProducts as $key => $product)
-                            <div class="col-lg-4 col-md-6 col-sm-6 col-6 product-card" data-seller="{{ $product->best_seller }}">
+                            <div class="col-lg-4 col-md-6 col-sm-6 col-6 product-card">
                                 <div class="product_card {{ $product->stock_status == 0 ? 'out-of-stock-card' : '' }}">
                                     <a href="{{ route('productdetails', $product->id) }}">
                                      <div class="product_img {{ $product->stock_status == 0 ? 'out-of-stock' : '' }}">
@@ -428,48 +430,18 @@
         </div>
     </div>
     <!-- End About Section -->
-    <!-- Dropdown Menu -->
-    <!-- <select class="form-select" id="filterSelect" aria-label="Default select example" onchange="filterTable()">
-    <option value="all">All Products</option>
-    <option value="best_seller">Best Seller</option>
-</select> -->
-    <!--  -->
-
     <!-- JavaScript -->
     @push('script')
 
-
         <script>
-            function filterProducts() {
-                const filterValue = document.getElementById('filterSelect').value;
-                const productCards = document.querySelectorAll('#productTable .product-card');
-
-                productCards.forEach((card) => {
-                    const isBestSeller = card.getAttribute('data-seller') === 'yes';
-
-                    if (filterValue === 'all') {
-                        card.style.display = ''; // Show all
-                    } else if (filterValue === 'best_seller' && isBestSeller) {
-                        card.style.display = ''; // Show only best sellers
-                    } else if (filterValue === 'new_products') {
-                        // Add logic here for "Most Popular" if needed
-                        card.style.display = ''; // Example: Show all (You can add specific logic for popular products)
-                    } else {
-                        card.style.display = 'none'; // Hide others
-                    }
-                });
+            function applyProductFilter(filterValue) {
+                const hiddenFilter = document.getElementById('hiddenFilter');
+                if (hiddenFilter) {
+                    hiddenFilter.value = filterValue || 'all';
+                }
+                document.getElementById('filter-form').submit();
             }
-
         </script>
-        {{-- <script>
-            // Add event listeners to the checkboxes to submit the form on change
-            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-                checkbox.addEventListener('change', function () {
-                    // Trigger the form submission when a checkbox is clicked
-                    document.getElementById('filter-form').submit();
-                });
-            });
-        </script> --}}
 
         <script>
         $(document).ready(function () {
@@ -560,8 +532,9 @@
                 $('#searchBox1').val('');
                 $('#hiddenSearchQuery').val('');
                 
-                // Reset filter select to "All Products"
+                // Reset highlight filter to "All Products"
                 $('#filterSelect').val('all');
+                $('#hiddenFilter').val('all');
                 
                 // Hide category and subcategory containers
                 categoryContainer.style.display = "none";

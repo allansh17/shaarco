@@ -379,7 +379,7 @@
         <div class="hedding_part d-flex">
             <h2>{{ __('shop.newly_arrived') }}</h2>
             <div class="btn_all">
-                <a href="{{route('products')}}">{{ __('shop.show_all') }} <svg width="21" height="20" viewBox="0 0 21 20" fill="none"
+                <a href="{{ route('products', ['filter' => 'new_products']) }}">{{ __('shop.show_all') }} <svg width="21" height="20" viewBox="0 0 21 20" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
                         <path d="M17.375 10H3.625" stroke="#3887CD" stroke-width="1.5" stroke-linecap="round"
                             stroke-linejoin="round" />

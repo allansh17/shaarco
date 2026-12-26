@@ -338,9 +338,9 @@ public function searchproduct(Request $request)
            // 'overviewImages'=>'nullable|mimes:jpg,jpeg,png,mp4,mov|dimensions:min_width=1080,min_height=600,max_width=1080,max_height=600',
             // 'sku' => 'required',
             // 'stock_quantity' => 'nullable|numeric',
-             'best_seller' => 'nullable',
-             'new_products' => 'nullable',
-             'most_populer' => 'nullable',
+             'best_seller' => 'nullable|in:yes,no',
+             'new_products' => 'nullable|in:yes,no',
+             // most_populer kept in DB for homepage fallback; no longer collected in admin forms
 
             // 'price' => 'required',
             // 'cutoff_price' => 'required',
@@ -359,8 +359,7 @@ public function searchproduct(Request $request)
             'sliderImages.mimes' => 'Slider Images must be JPG, JPEG, or PNG files.',
             'sliderImages.dimensions' => 'Slider Images must be 1080x600 pixels in size.',
             'best_seller' => 'Best seller.',
-        'new_products' => 'New product .',
-        'most_populer' => 'most_populer .',
+            'new_products' => 'New product.',
 
         
         ];
@@ -435,9 +434,10 @@ public function searchproduct(Request $request)
             $item->youtube_url = $youtubeUrl;
             $item->summary = $request->summary;
             
-             $item->best_seller = $request->best_seller ?? 0;
-        $item->new_products = $request->new_products ?? 0;
-        $item->most_populer = $request->most_populer ?? 0;
+            $item->best_seller = $request->input('best_seller', 'no');
+            $item->new_products = $request->input('new_products', 'no');
+            // Keep existing most_populer on edit; default to 'no' on create (column still used for homepage fallback)
+            $item->most_populer = $request->input('most_populer', $item->most_populer ?? 'no');
 
                 $item->titles = $request->has('titles') && is_array($request->titles) ? implode(',', $request->titles) : '';
                 $item->descriptions = $request->has('descriptions') && is_array($request->descriptions) ? implode(',', $request->descriptions) : '';
@@ -583,9 +583,10 @@ public function searchproduct(Request $request)
             $item->youtube_url = $youtubeUrl;
          
             $item->summary = $request->summary;
-            $item->best_seller = $request->best_seller ?? 0;
-        $item->new_products = $request->new_products ?? 0;
-                $item->most_populer = $request->most_populer ?? 0;
+            $item->best_seller = $request->input('best_seller', 'no');
+            $item->new_products = $request->input('new_products', 'no');
+            // Keep existing most_populer on edit; default to 'no' on create (column still used for homepage fallback)
+            $item->most_populer = $request->input('most_populer', $item->most_populer ?? 'no');
 
                 $item->titles = $request->has('titles') && is_array($request->titles) ? implode(',', $request->titles) : '';
                 $item->descriptions = $request->has('descriptions') && is_array($request->descriptions) ? implode(',', $request->descriptions) : '';

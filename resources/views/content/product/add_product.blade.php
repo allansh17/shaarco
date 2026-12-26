@@ -367,48 +367,28 @@
                             </div> -->
 
                             <div class="col-sm-6 mt-2">
-                                <label class="form-label" for="bestseller">Best Seller<span
-                                        class="text-danger">*</span></label>
-                                <select class="form-control form-select" id="category" name="best_seller">
-                                    <option value=""></option>
-                                    <option value="yes">Yes</option>
-                                    <option value="no">No</option>
-
-
+                                <label class="form-label" for="new_products">New Products</label>
+                                <select class="form-control form-select" id="new_products" name="new_products">
+                                    <option value="no" {{ !isset($product_detail) || ($product_detail->new_products ?? '') !== 'yes' ? 'selected' : '' }}>No</option>
+                                    <option value="yes" {{ isset($product_detail) && ($product_detail->new_products ?? '') === 'yes' ? 'selected' : '' }}>Yes</option>
                                 </select>
+                                <small class="text-muted">Shows in Homepage "Newly Arrived" &amp; New Arrivals filter</small>
                                 <div
                                     class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">
                                 </div>
                             </div>
 
                             <div class="col-sm-6 mt-2">
-                                <label class="form-label" for="newproduct">New Products<span
-                                        class="text-danger">*</span></label>
-                                <select class="form-control form-select" id="category" name="new_products">
-                                    <option value=""></option>
-                                    <option value="yes">Yes</option>
-                                    <option value="no">No</option>
-
-
+                                <label class="form-label" for="best_seller">Best Seller</label>
+                                <select class="form-control form-select" id="best_seller" name="best_seller">
+                                    <option value="no" {{ !isset($product_detail) || ($product_detail->best_seller ?? '') !== 'yes' ? 'selected' : '' }}>No</option>
+                                    <option value="yes" {{ isset($product_detail) && ($product_detail->best_seller ?? '') === 'yes' ? 'selected' : '' }}>Yes</option>
                                 </select>
+                                <small class="text-muted">Shows in Homepage "Most Sold" highlight cards &amp; Best Sellers filter</small>
                                 <div
                                     class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">
                                 </div>
                             </div>
-                            <div class="col-sm-6 mt-2">
-                            <label class="form-label" for="newproduct">Most Populer<span
-                                    class="text-danger">*</span></label>
-                            <select class="form-control form-select" id="category" name="most_populer">
-                                <option value=""></option>
-                                <option value="yes">Yes</option>
-                                <option value="no">No</option>
-
-
-                            </select>
-                            <div
-                                class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">
-                            </div>
-                        </div>
                         </div>
 
                         
