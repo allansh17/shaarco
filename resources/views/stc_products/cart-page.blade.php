@@ -99,6 +99,51 @@
         border-radius: 4px;
         background: #fff;
     }
+    .cart-list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+    .cart-list-header h3 {
+        margin: 0;
+    }
+    .btn-clear-cart {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: #C62828;
+        background: transparent;
+        border: 1px solid #C62828;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-clear-cart:hover,
+    .btn-clear-cart:focus {
+        color: #fff;
+        background: #C62828;
+        outline: none;
+    }
+    .btn-clear-cart svg {
+        flex-shrink: 0;
+    }
+    .cart-flash-success {
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        border: 1px solid #A5D6A7;
+        border-radius: 4px;
+        background: #E8F5E9;
+        color: #2E7D32;
+        font-size: 14px;
+    }
 
     /* Cart summary / checkout actions */
     .cart-actions-stack {
@@ -762,7 +807,31 @@
         <div class="row">
             <div class="col-md-8">
                 <div class="cart_list">
-                    <h3>{{ __('shop.cart_title') }}</h3>
+                    <div class="cart-list-header">
+                        <h3>{{ __('shop.cart_title') }}</h3>
+                        @if (!empty($cart))
+                            <form action="{{ route('clear_cart') }}" method="POST" class="clear-cart-form"
+                                onsubmit="return confirm(@json(__('shop.clear_cart_confirm')));">
+                                @csrf
+                                <button type="submit" class="btn-clear-cart" aria-label="{{ __('shop.clear_cart') }}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                        <path d="M8 6V4.5C8 3.67157 8.67157 3 9.5 3H14.5C15.3284 3 16 3.67157 16 4.5V6"
+                                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                        <path d="M19 6L18.2 19.1C18.09 20.18 17.18 21 16.09 21H7.91C6.82 21 5.91 20.18 5.8 19.1L5 6"
+                                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                        <path d="M10 11V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                        <path d="M14 11V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                    <span>{{ __('shop.clear_cart') }}</span>
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                    @if (session('success'))
+                        <div class="cart-flash-success" role="status">{{ session('success') }}</div>
+                    @endif
                     {{-- Cart list for logged-in customers and guests --}}
                     @if (!empty($cart))
                                 <div class="cart-items-scroll">
