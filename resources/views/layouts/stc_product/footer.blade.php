@@ -10,6 +10,7 @@
                         <li><a href="{{ route('index') }}">الأكثر مبيعا</a></li> -->
                         <li><a href="{{ route('contact_us') }}">{{ __('shop.contact') }}</a></li>
                         <li><a href="{{ route('about-us') }}">{{ __('shop.about') }}</a></li>
+                        <li><a href="{{ route('privacy-policy') }}">{{ __('shop.privacy_policy') }}</a></li>
                     </ul>
                 </div>
             </div>

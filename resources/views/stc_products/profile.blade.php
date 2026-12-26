@@ -168,6 +168,18 @@
         border-color: #d94848;
         color: #fff !important;
     }
+    .profile-deletion-link {
+        display: block;
+        margin-top: 14px;
+        text-align: center;
+        font-size: 13px;
+        color: #77878F;
+        text-decoration: none;
+    }
+    .profile-deletion-link:hover {
+        color: #5F6C72;
+        text-decoration: underline;
+    }
     .btn-profile-browse {
         display: inline-flex;
         align-items: center;
@@ -334,6 +346,9 @@
                 {{ __('shop.logout') }}
             </a>
         </div>
+        <a href="{{ route('account-deletion') }}" class="profile-deletion-link">
+            {{ __('shop.request_account_deletion') }}
+        </a>
     </div>
 </div>
 @endsection
