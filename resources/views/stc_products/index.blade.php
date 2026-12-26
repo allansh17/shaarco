@@ -135,18 +135,6 @@
             margin-top: auto;
             font-size: 14px;
         }
-        .best-product-card button.btn.btn-hero {
-            margin-top: 8px;
-            padding: 6px 8px;
-            font-size: 11px;
-            line-height: 1.25;
-            width: 100%;
-            white-space: normal;
-        }
-        .best-product-card .btn-hero svg {
-            width: 14px;
-            height: 14px;
-        }
         .best-product-card .product_wa {
             flex-shrink: 0;
             width: 100%;
@@ -523,8 +511,6 @@
                                         <div class="product_price">{{$product->normal_price}}</div>
                                     @endif
                                     <p>{!! $product->full_description !!}</p>
-
-                                    <button type="button" class="btn btn-hero" id="btnn">{{ __('shop.more_info') }}</button>
                                 </div>
                                 <div class="imag_offer">
                                     <img src="{{asset('uploads/product/product_image/' . $product->product_image)}}" alt="">
