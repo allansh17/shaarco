@@ -43,7 +43,11 @@
                     <form method="post" action="{{ route('log_inData') }}">
                         @csrf
                         <div class="form-group email">
-                            <input type="email" id="email" class="form-control" name="email" placeholder="{{ __('shop.enter_email') }}">
+                            <input type="text" id="email" class="form-control" name="email"
+                                value="{{ old('email') }}"
+                                autocomplete="username"
+                                inputmode="text"
+                                placeholder="{{ __('shop.enter_email_or_phone') }}">
                             @error('email')
                                 <span style="color:red;">{{$message}}</span>
                             @enderror

@@ -200,4 +200,8 @@ return [
     'agree_terms' => 'هل توافق على شروط وأحكام STC وسياسة الخصوصية؟',
     'enter_email' => 'أدخل بريدك الإلكتروني',
     'your_email' => 'بريدك الإلكتروني',
+    'email_or_phone' => 'البريد الإلكتروني أو رقم الهاتف',
+    'enter_email_or_phone' => 'البريد الإلكتروني أو رقم الهاتف',
+    'login_invalid_credentials' => 'بيانات الدخول غير صحيحة.',
+    'login_not_registered' => 'حسابك غير مسجّل.',
 ];

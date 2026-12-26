@@ -200,4 +200,8 @@ return [
     'agree_terms' => 'Do you agree to STC terms and conditions and privacy policy?',
     'enter_email' => 'Enter your email',
     'your_email' => 'Your email',
+    'email_or_phone' => 'Email or phone number',
+    'enter_email_or_phone' => 'Email or phone number',
+    'login_invalid_credentials' => 'The provided credentials do not match our records.',
+    'login_not_registered' => 'Your account is not registered.',
 ];
