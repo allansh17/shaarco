@@ -16,7 +16,9 @@ use App\Mail\CustomerMail;
 
 use DataTables, Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\StaffOrderAccess;
 use App\Services\CustomerDeviceLoginService;
+use Illuminate\Support\Facades\Schema;
 
 class CustomerController extends Controller
 {
@@ -26,7 +28,7 @@ class CustomerController extends Controller
     public function __construct(Request $request)
     {
         $this->model = new Customer();
-        $this->sortableColumns = ['id', 'first_name', 'phone', 'status', '', 'created_at'];
+        $this->sortableColumns = ['id', 'first_name', 'phone', 'status', '', '', 'created_at', ''];
     }
     public function getData($search = null, $orderby = null, $order = null, $request = null)
     {
@@ -134,6 +136,25 @@ class CustomerController extends Controller
                                             <input disabled type="checkbox" ' . ($value->status == '1' ? 'checked' : '') . ' data-id=' . $value->id . '>
                                             <span class="slider round"></span>
                                     </label>';
+                }
+
+                $hasStaffAccess = false;
+                try {
+                    $hasStaffAccess = Schema::hasTable('staff_order_access')
+                        && StaffOrderAccess::grantsAccessTo((int) $value->id);
+                } catch (\Throwable $e) {
+                    $hasStaffAccess = false;
+                }
+
+                if (Auth::user()->can('customer_edit')) {
+                    $row['staff_access'] = '<label class="switch" title="Staff Orders Access">'
+                        . '<input class="staff-access-checkbox" type="checkbox" ' . ($hasStaffAccess ? 'checked' : '')
+                        . ' data-id="' . (int) $value->id . '">'
+                        . '<span class="slider round"></span></label>';
+                } else {
+                    $row['staff_access'] = '<label class="switch">'
+                        . '<input disabled type="checkbox" ' . ($hasStaffAccess ? 'checked' : '') . '>'
+                        . '<span class="slider round"></span></label>';
                 }
 
                 $row['created_at'] =  date("d-m-Y ", strtotime($value->created_at));

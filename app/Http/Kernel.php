@@ -68,5 +68,6 @@ class Kernel extends HttpKernel
         'local-api' => \App\Http\Middleware\ApiAuthenticate::class,
         'auth.user' => \App\Http\Middleware\AuthenticateUser::class,
         'auth.dealer' => \App\Http\Middleware\AuthenticateDealer::class,
+        'staff.orders' => \App\Http\Middleware\EnsureStaffOrderAccess::class,
     ];
 }

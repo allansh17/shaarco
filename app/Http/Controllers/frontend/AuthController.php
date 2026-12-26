@@ -237,7 +237,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $this->mergeGuestCartAfterLogin($user);
 
-        $response = redirect()->route('index')->with(['status' => 'true', 'message' => 'Login successfully']);
+        // Honour url.intended (e.g. deep link from staff-order FCM → /staff/orders/{id}).
+        $response = redirect()
+            ->intended(route('index'))
+            ->with(['status' => 'true', 'message' => 'Login successfully']);
 
         return $deviceLogin->queueDeviceCookie($response, $evaluation['device_uid'], $request);
     }

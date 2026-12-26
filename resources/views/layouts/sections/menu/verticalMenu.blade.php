@@ -166,6 +166,12 @@
                 <div>Push Notifications</div>
             </a>
         </li>
+        <li class="menu-item {{ request()->is('admin/staff-order-access') ? 'active' : '' }}">
+            <a href="/admin/staff-order-access" class="menu-link">
+                <i class='menu-icon bx bx-clipboard'></i>
+                <div>Staff Orders Access</div>
+            </a>
+        </li>
         <li class="menu-item {{ $_SERVER['REQUEST_URI'] == '/company/setting' ? 'active' : '' }}">
             <a href="/company/setting" class="menu-link">
                 <i class='menu-icon bx bx-cog'></i>

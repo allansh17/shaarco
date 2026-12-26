@@ -200,6 +200,27 @@
         border-color: #2f75b3;
         color: #fff !important;
     }
+    .btn-profile-staff {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: 6px;
+        background: #191C1F;
+        border: 1px solid #191C1F;
+        color: #fff !important;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none !important;
+        width: 100%;
+    }
+    .btn-profile-staff:hover {
+        background: #2d3236;
+        border-color: #2d3236;
+        color: #fff !important;
+    }
     html[dir="rtl"] .inquiry-item-top {
         flex-direction: row-reverse;
     }
@@ -341,6 +362,12 @@
         </div>
 
         <div class="profile-actions">
+            @if(!empty($hasStaffOrderAccess))
+                <a href="{{ route('staff.orders.index') }}" class="btn-profile-staff">
+                    <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                    {{ __('shop.staff_orders_button') }}
+                </a>
+            @endif
             <a href="{{ route('log_out') }}" class="btn-profile-logout">
                 <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
                 {{ __('shop.logout') }}
