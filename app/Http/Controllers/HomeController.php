@@ -60,36 +60,34 @@ class HomeController extends Controller
             \Log::info("Brand: {$brand->name}, Status: {$brand->status}, Image: {$brand->image}");
         }
         
-        // $products = Product::where('new_products', 'yes')
-        // ->where('products.status','1')
-        // ->orWhere('best_seller', 'yes')
-        // ->orderBy('created_at', 'desc')
-        // ->leftJoin('category', 'products.category_id', '=', 'category.id')
-        // ->select('products.*', 'category.name as category_name')
-        // ->limit(4)
-        // ->get();
-        $products = Product::where('products.status', '1') // Ensure status = 1 applies to all
-            ->where(function ($query) {
-                $query->where('new_products', 'yes')
-                    ->orWhere('best_seller', 'yes')
-                ; // Group the 'new_products' and 'best_seller' conditions
-            })
-            ->orderBy('created_at', 'desc')
+        // Newly Arrived: only products flagged as new_products
+        $products = Product::where('products.status', '1')
+            ->where('new_products', 'yes')
+            ->orderBy('products.created_at', 'desc')
             ->leftJoin('category', 'products.category_id', '=', 'category.id')
             ->select('products.*', 'category.name as category_name')
             ->limit(4)
             ->get();
 
-        $mostproducts = Product::where('products.status', '1') // Ensure status = 1 applies to all
-            ->where(function ($query) {
-                $query->Where('most_populer', 'yes'); // Group the 'new_products' and 'best_seller' conditions
-            })
-            ->orderBy('created_at', 'desc')
+        // Most Sold highlight cards: prefer best_seller; fall back to most_populer so cards never go blank
+        $mostproducts = Product::where('products.status', '1')
+            ->where('best_seller', 'yes')
+            ->orderBy('products.created_at', 'desc')
             ->leftJoin('category', 'products.category_id', '=', 'category.id')
             ->select('products.*', 'category.name as category_name')
-            ->orderBy('products.created_at', 'desc')
             ->limit(2)
             ->get();
+
+        if ($mostproducts->isEmpty()) {
+            $mostproducts = Product::where('products.status', '1')
+                ->where('most_populer', 'yes')
+                ->orderBy('products.created_at', 'desc')
+                ->leftJoin('category', 'products.category_id', '=', 'category.id')
+                ->select('products.*', 'category.name as category_name')
+                ->limit(2)
+                ->get();
+        }
+
         return view('stc_products.index', compact('ads','sliders', 'brands', 'products', 'mostproducts'));
     }
 
@@ -219,6 +217,7 @@ class HomeController extends Controller
     $selectedCategories = $request->input('categories', []);
     $selectedSubcategories = $request->input('subcategories', []);
     $selectedBrands = $request->input('brands', []);
+    $filter = $request->query('filter', 'all');
 
     // Define the base query for products
     $productsQuery = Product::with(['category', 'subcategory', 'brands'])
@@ -300,6 +299,15 @@ class HomeController extends Controller
         $productsQuery->whereIn('brands', $selectedBrands);
     }
 
+    // Highlight flag filter (server-side; works across all pages)
+    if ($filter === 'best_seller') {
+        $productsQuery->where('best_seller', 'yes');
+    } elseif ($filter === 'new_products') {
+        $productsQuery->where('new_products', 'yes');
+    } else {
+        $filter = 'all';
+    }
+
     // Custom order from the admin arrange screen. New products use 0 until they are placed.
     $productsQuery->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->orderBy('id', 'desc');
 
@@ -320,7 +328,8 @@ class HomeController extends Controller
         'selectedBrands',
         'selectedSubcategories',
         'query',
-        'subcategories'
+        'subcategories',
+        'filter'
     ));
 }
 
@@ -444,6 +453,7 @@ public function getproducts($id, Request $request)
     $selectedBrands = $request->input('brands', []); // Brand filter
     $selectedCategories = $request->input('categories', []); // Category filter
     $selectedSubcategories = $request->input('subcategories', []); // Subcategory filter
+    $filter = $request->query('filter', 'all');
 
     // Define the base query for products
     $productsQuery = DB::table('products')
@@ -499,6 +509,15 @@ public function getproducts($id, Request $request)
         });
     }
 
+    // Highlight flag filter (server-side; works across all pages)
+    if ($filter === 'best_seller') {
+        $productsQuery->where('products.best_seller', 'yes');
+    } elseif ($filter === 'new_products') {
+        $productsQuery->where('products.new_products', 'yes');
+    } else {
+        $filter = 'all';
+    }
+
     // Custom order from the admin arrange screen. New products use 0 until they are placed.
     $productsQuery->orderBy('sort_order', 'asc')->orderBy('created_at', 'desc')->orderBy('id', 'desc');
 
@@ -519,7 +538,8 @@ public function getproducts($id, Request $request)
         'selectedCategories',
         'subcategories',
         'selectedSubcategories',
-        'query'
+        'query',
+        'filter'
     ));
 }
 

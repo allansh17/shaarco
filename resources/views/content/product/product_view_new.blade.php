@@ -135,16 +135,12 @@
                 <td>{{ $data->status ?? 'Product status Not Available' }}</td>
             </tr>
             <tr>
-                <th>best_seller</th>
-                <td>{{ $data->best_seller ?? 'Product best_seller Not Available' }}</td>
+                <th>New Products</th>
+                <td>{{ $data->new_products ?? 'Not set' }}</td>
             </tr>
             <tr>
-                <th>new_products</th>
-                <td>{{ $data->new_products ?? 'Product new_products Not Available' }}</td>
-            </tr>
-            <tr>
-                <th>most_populer</th>
-                <td>{{ $data->most_populer ?? 'Product most_populer Not Available' }}</td>
+                <th>Best Seller</th>
+                <td>{{ $data->best_seller ?? 'Not set' }}</td>
             </tr>
            
         </table>
