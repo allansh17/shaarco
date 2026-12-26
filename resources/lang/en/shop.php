@@ -184,4 +184,20 @@ return [
     'deletion_submit' => 'Submit deletion request',
     'deletion_sent' => 'Your account deletion request was received. We will verify and process it as soon as possible.',
     'deletion_wait' => 'Please wait before sending another deletion request. You can submit one request every 15 minutes.',
+
+    // Customer auth (login / signup / forgot password)
+    'login' => 'Sign In',
+    'signup' => 'Sign Up',
+    'password' => 'Password',
+    'confirm_password' => 'Confirm password',
+    'forgot_password' => 'Forgot password',
+    'forgot_password_title' => 'Forgot password?',
+    'forgot_password_hint' => 'Please enter the email you use to sign in',
+    'reset_password_request' => 'Request password reset',
+    'back_to_login' => 'Back to sign in',
+    'no_account' => "Don't have an account?",
+    'have_account' => 'Already have an account?',
+    'agree_terms' => 'Do you agree to STC terms and conditions and privacy policy?',
+    'enter_email' => 'Enter your email',
+    'your_email' => 'Your email',
 ];

@@ -23,8 +23,8 @@
                                     stroke="#5F6C72" stroke-width="1.5" stroke-linecap="round"
                                     stroke-linejoin="round" />
                             </svg>
-                            بيت</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">قائمة المنتجات</li>
+                            {{ __('shop.home') }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ __('shop.login') }}</li>
                 </ol>
             </nav>
         </div>
@@ -33,7 +33,7 @@
         <div class="container">
             <div class="form-area">
                 <div class="form-inner">
-                    <h3>تسجيل الدخول</h3>
+                    <h3>{{ __('shop.login') }}</h3>
                     @if(Session('success'))
                         <span style="color:green;">{{ session('success') }}</span>
                     @endif
@@ -43,27 +43,27 @@
                     <form method="post" action="{{ route('log_inData') }}">
                         @csrf
                         <div class="form-group email">
-                            <input type="email" id="email" class="form-control" name="email" placeholder="Enter your email">
+                            <input type="email" id="email" class="form-control" name="email" placeholder="{{ __('shop.enter_email') }}">
                             @error('email')
                                 <span style="color:red;">{{$message}}</span>
                             @enderror
                         </div>
                         <div class="form-group password-toggle">
-                            <input type="password" id="password" name="password" class="form-control" placeholder="كلمة المرور">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="{{ __('shop.password') }}">
                             <i class="toggle-password fa fa-fw fa-eye-slash" aria-hidden="true"></i>
                             @error('password')
                                 <span style="color:red;">{{$message}}</span>
                             @enderror
                         </div>
                         <div class="forgot_password">
-                            <a href="{{route('forgot_password')}}">نسيت كلمة المرور</a>
+                            <a href="{{route('forgot_password')}}">{{ __('shop.forgot_password') }}</a>
                         </div>
-                        <button type="submit" class="btn btn-login">تسجيل الدخول <svg xmlns="http://www.w3.org/2000/svg"
+                        <button type="submit" class="btn btn-login">{{ __('shop.login') }} <svg xmlns="http://www.w3.org/2000/svg"
                                 height="24px" viewBox="0 -960 960 960" width="24px" fill="#5f6368">
                                 <path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"></path>
                             </svg></button>
                         <div class="Sign_links">
-                            <p>ليس لديك حساب؟ <a href="{{route('sign_up')}}">اشتراك</a></p>
+                            <p>{{ __('shop.no_account') }} <a href="{{route('sign_up')}}">{{ __('shop.signup') }}</a></p>
                         </div>
                     </form>
                 </div>
