@@ -107,7 +107,7 @@
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 ">
                         <div class="form-group mb-3">
-                            <input type="text" name="name_s" id="name_s" class="form-control" placeholder="Search">
+                            <input type="text" name="name_s" id="name_s" class="form-control" placeholder="Search by name or code">
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-4 col-sm-6 ">
