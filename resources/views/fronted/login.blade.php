@@ -48,9 +48,9 @@
                                 <span style="color:red;">{{$message}}</span>
                             @enderror
                         </div>
-                        <div class="form-group">
+                        <div class="form-group password-toggle">
                             <input type="password" id="password" name="password" class="form-control" placeholder="كلمة المرور">
-                            <i class="toggle-password fa fa-fw fa-eye-slash"></i>
+                            <i class="toggle-password fa fa-fw fa-eye-slash" aria-hidden="true"></i>
                             @error('password')
                                 <span style="color:red;">{{$message}}</span>
                             @enderror
