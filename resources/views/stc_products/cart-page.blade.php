@@ -145,6 +145,65 @@
         font-size: 14px;
     }
 
+    /* Clear-cart confirmation modal (Bootstrap — works in Android WebView) */
+    #clearCartModal .modal-dialog {
+        max-width: 420px;
+        margin: 0.75rem auto;
+    }
+    #clearCartModal .modal-content {
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #E4E7E9;
+    }
+    #clearCartModal .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #E4E7E9;
+    }
+    #clearCartModal .modal-header .btn-close {
+        margin: 0;
+        margin-inline-start: auto;
+        flex-shrink: 0;
+    }
+    #clearCartModal .modal-body {
+        padding: 20px 16px;
+        color: #191C1F;
+        font-size: 1rem;
+        line-height: 1.45;
+    }
+    #clearCartModal .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 10px;
+        margin: 0;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid #E4E7E9;
+        background: #fff;
+    }
+    #clearCartModal .modal-footer > .btn,
+    #clearCartModal .modal-footer > form {
+        flex: 1 1 calc(50% - 5px);
+        min-width: 120px;
+        margin: 0;
+    }
+    #clearCartModal .modal-footer .btn {
+        width: 100%;
+        font-weight: 600;
+    }
+    #clearCartModal .btn-clear-cart-confirm {
+        color: #fff;
+        background: #C62828;
+        border-color: #C62828;
+    }
+    #clearCartModal .btn-clear-cart-confirm:hover,
+    #clearCartModal .btn-clear-cart-confirm:focus {
+        color: #fff;
+        background: #B71C1C;
+        border-color: #B71C1C;
+    }
+
     /* Cart summary / checkout actions */
     .cart-actions-stack {
         display: flex;
@@ -810,23 +869,23 @@
                     <div class="cart-list-header">
                         <h3>{{ __('shop.cart_title') }}</h3>
                         @if (!empty($cart))
-                            <form action="{{ route('clear_cart') }}" method="POST" class="clear-cart-form"
-                                onsubmit="return confirm(@json(__('shop.clear_cart_confirm')));">
-                                @csrf
-                                <button type="submit" class="btn-clear-cart" aria-label="{{ __('shop.clear_cart') }}">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                        <path d="M8 6V4.5C8 3.67157 8.67157 3 9.5 3H14.5C15.3284 3 16 3.67157 16 4.5V6"
-                                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                        <path d="M19 6L18.2 19.1C18.09 20.18 17.18 21 16.09 21H7.91C6.82 21 5.91 20.18 5.8 19.1L5 6"
-                                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                        <path d="M10 11V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                        <path d="M14 11V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                    </svg>
-                                    <span>{{ __('shop.clear_cart') }}</span>
-                                </button>
-                            </form>
+                            <button type="button"
+                                class="btn-clear-cart"
+                                data-bs-toggle="modal"
+                                data-bs-target="#clearCartModal"
+                                aria-label="{{ __('shop.clear_cart') }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M8 6V4.5C8 3.67157 8.67157 3 9.5 3H14.5C15.3284 3 16 3.67157 16 4.5V6"
+                                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M19 6L18.2 19.1C18.09 20.18 17.18 21 16.09 21H7.91C6.82 21 5.91 20.18 5.8 19.1L5 6"
+                                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M10 11V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <path d="M14 11V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                <span>{{ __('shop.clear_cart') }}</span>
+                            </button>
                         @endif
                     </div>
                     @if (session('success'))
@@ -1104,6 +1163,32 @@
             </div>
 
             @if(!empty($cart))
+            {{-- In-page Yes/No confirmation modal (Android WebView safe) --}}
+            <div class="modal fade" id="clearCartModal" tabindex="-1" aria-labelledby="clearCartModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="clearCartModalLabel">{{ __('shop.clear_cart') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('shop.clear_cart_cancel') }}"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">{{ __('shop.clear_cart_confirm') }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                {{ __('shop.clear_cart_cancel') }}
+                            </button>
+                            <form id="clearCartForm" action="{{ route('clear_cart') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-clear-cart-confirm">
+                                    {{ __('shop.clear_cart_yes') }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="modal fade" id="cartSummaryModal" tabindex="-1" aria-labelledby="cartSummaryModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">

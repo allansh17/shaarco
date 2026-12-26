@@ -78,6 +78,8 @@ return [
     'cart_empty' => 'Your cart is empty.',
     'clear_cart' => 'Clear Cart',
     'clear_cart_confirm' => 'Clear all items from your cart?',
+    'clear_cart_cancel' => 'No / Cancel',
+    'clear_cart_yes' => 'Yes, Clear Cart',
     'cart_cleared' => 'Your cart has been cleared.',
     'back_to_store' => 'Back to store',
     'cart_totals' => 'Cart totals',
