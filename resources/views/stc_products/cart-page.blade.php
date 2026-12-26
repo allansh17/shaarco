@@ -933,6 +933,7 @@
                                                                 data-name="{{ $item['name'] }}"
                                                                 data-code="{{ $productCode }}"
                                                                 data-image="{{ $thumbUrl }}"
+                                                                data-qty="{{ $item['quantity'] }}"
                                                                 data-unit-price="{{ number_format($unitPrice, 2, '.', '') }}"
                                                                 data-line-total="{{ number_format($lineTotal, 2, '.', '') }}">
                                                                 <td class="cart-td-product">
@@ -957,8 +958,7 @@
                                                                     <div class="input-add d-flex" id="item-{{ $item['product_id'] }}">
                                                                         <span class="input-group-btn">
                                                                             <button type="button" class="btn btn-default btn-number" data-type="minus"
-                                                                                data-field="qty-{{ $item['product_id'] }}" @if($item['quantity'] == 1)
-                                                                                disabled @endif>
+                                                                                data-field="qty-{{ $item['product_id'] }}">
                                                                                 <span class="glyphicon glyphicon-minus">−</span>
                                                                             </button>
                                                                         </span>
@@ -1343,58 +1343,189 @@
     });
 </script>
 
+<form id="qty-update-fallback-form" action="{{ route('update.quantity') }}" method="POST" style="display:none;">
+    @csrf
+    <input type="hidden" name="product_id" value="">
+    <input type="hidden" name="quantity" value="">
+    @if(Auth::guard('local')->check())
+        <input type="hidden" name="user_id" value="{{ Auth::guard('local')->id() }}">
+    @endif
+</form>
+
 <script>
     $(document).ready(function () {
     var isLoggedIn = {{ Auth::guard('local')->check() ? 'true' : 'false' }};
     var userId = {{ Auth::guard('local')->check() ? Auth::guard('local')->id() : 'null' }};
+    var csrfToken = $('meta[name="csrf-token"]').attr('content') || '{{ csrf_token() }}';
+    var qtyUpdateUrl = @json(route('update.quantity'));
+    var pendingQtyUpdates = {};
 
     $(".btn-number").click(function (e) {
         e.preventDefault();
 
         let button = $(this);
+        if (button.prop('disabled')) {
+            return;
+        }
+
         let type = button.attr("data-type");
         let input = button.closest(".input-add").find("input");
         let productId = input.attr("name").split("-")[1];
-        let currentValue = parseInt(input.val());
-        let min = parseInt(input.attr('min')) || 1;
-        let max = parseInt(input.attr('max')) || 10;
+        let currentValue = parseInt(input.val(), 10) || 0;
+        let min = parseInt(input.attr('min'), 10) || 1;
+        let max = parseInt(input.attr('max'), 10) || 10;
+        let nextValue;
 
         if (type === "plus" && currentValue < max) {
-            input.val(currentValue + 1);
-        } else if (type === "minus" && currentValue > min) {
-            input.val(currentValue - 1);
+            nextValue = currentValue + 1;
+        } else if (type === "minus" && currentValue >= 1) {
+            nextValue = currentValue - 1;
         } else {
             return;
         }
 
-        updateQty(productId, input.val());
+        if (nextValue > 0) {
+            input.val(nextValue);
+        }
         updateButtonState(input, min, max);
+        updateQty(productId, nextValue, input);
     });
 
     $(".input-number").change(function () {
         let input = $(this);
-        let min = parseInt(input.attr('min')) || 1;
-        let max = parseInt(input.attr('max')) || 10;
-        let valueCurrent = parseInt(input.val());
+        let min = parseInt(input.attr('min'), 10) || 1;
+        let max = parseInt(input.attr('max'), 10) || 10;
+        let valueCurrent = parseInt(input.val(), 10);
         let productId = input.attr("name").split("-")[1];
 
-        if (valueCurrent < min) {
+        if (isNaN(valueCurrent) || valueCurrent < 0) {
             alert("Minimum quantity reached");
             input.val(min);
+            valueCurrent = min;
         } else if (valueCurrent > max) {
             alert("Maximum quantity reached");
             input.val(max);
+            valueCurrent = max;
         }
 
-        updateQty(productId, input.val());
         updateButtonState(input, min, max);
+        updateQty(productId, valueCurrent, input);
     });
 
     function updateButtonState(input, min, max) {
-        let currentVal = parseInt(input.val());
+        let currentVal = parseInt(input.val(), 10) || 0;
 
-        input.closest(".input-add").find(".btn-number[data-type='minus']").prop("disabled", currentVal <= min);
+        input.closest(".input-add").find(".btn-number[data-type='minus']").prop("disabled", currentVal < 1);
         input.closest(".input-add").find(".btn-number[data-type='plus']").prop("disabled", currentVal >= max);
+    }
+
+    function setRowBusy($row, busy) {
+        $row.find('.btn-number, .input-number').prop('disabled', !!busy);
+    }
+
+    function formatMoney(amount) {
+        var n = Number(amount);
+        if (isNaN(n)) {
+            n = 0;
+        }
+        return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function updateCartBadge(count) {
+        count = parseInt(count, 10) || 0;
+        var $desktopCount = $('#desktop-cart-count');
+        var $mobileCount = $('#mobile-cart-count');
+
+        if (count > 0) {
+            $desktopCount.text(count).addClass('is-visible cart-badge-pop');
+            $mobileCount.text(count).addClass('is-visible cart-badge-pop');
+            setTimeout(function () {
+                $desktopCount.removeClass('cart-badge-pop');
+                $mobileCount.removeClass('cart-badge-pop');
+            }, 500);
+        } else {
+            $desktopCount.removeClass('is-visible cart-badge-pop').text('');
+            $mobileCount.removeClass('is-visible cart-badge-pop').text('');
+        }
+    }
+
+    function syncModalQtyFields(productId, qty, removed) {
+        ['#productList', '#guestProductList'].forEach(function (selector) {
+            var $container = $(selector);
+            if (!$container.length) {
+                return;
+            }
+            $container.find('input[name="product_id[]"]').each(function (index) {
+                if (String($(this).val()) !== String(productId)) {
+                    return;
+                }
+                var $qtyInput = $container.find('input[name="qty[]"]').eq(index);
+                if (removed) {
+                    $(this).remove();
+                    $qtyInput.remove();
+                } else if ($qtyInput.length) {
+                    $qtyInput.val(qty);
+                }
+            });
+        });
+    }
+
+    function refreshCartSummaryIfAvailable() {
+        if (typeof window.ShaarcoCartSummaryRefresh === 'function') {
+            window.ShaarcoCartSummaryRefresh();
+        }
+    }
+
+    function applyQtyResponse(productId, data, $input) {
+        var $row = $('.cart-item-row[data-product-id="' + productId + '"]');
+        var formattedGrand = data.grand_total_formatted || formatMoney(data.grand_total);
+        var totalItems = data.total_items != null ? data.total_items : data.cart_count;
+
+        $('#cartSubtotalDisplay, #cartTotalDisplay').text('₪ ' + formattedGrand);
+        updateCartBadge(totalItems);
+
+        if (data.removed) {
+            syncModalQtyFields(productId, 0, true);
+            $row.fadeOut(150, function () {
+                $(this).remove();
+                refreshCartSummaryIfAvailable();
+                if ($('.cart-item-row').length === 0) {
+                    window.location.reload();
+                }
+            });
+            return;
+        }
+
+        var qty = parseInt(data.qty, 10) || 0;
+        var lineNumeric = Number(data.line_total);
+        if (isNaN(lineNumeric)) {
+            lineNumeric = 0;
+        }
+        var lineFormatted = data.line_total_formatted || formatMoney(lineNumeric);
+
+        if ($input && $input.length) {
+            $input.val(qty);
+            updateButtonState($input, parseInt($input.attr('min'), 10) || 1, parseInt($input.attr('max'), 10) || 10);
+        }
+
+        $row.attr({
+            'data-qty': qty,
+            'data-line-total': lineNumeric.toFixed(2)
+        });
+        $row.find('.cart-line-total-value').text('₪ ' + lineFormatted);
+        syncModalQtyFields(productId, qty, false);
+        refreshCartSummaryIfAvailable();
+    }
+
+    function fallbackUpdate(productId, quantity) {
+        var form = document.getElementById('qty-update-fallback-form');
+        if (!form) {
+            window.location.reload();
+            return;
+        }
+        form.querySelector('[name="product_id"]').value = productId;
+        form.querySelector('[name="quantity"]').value = quantity;
+        form.submit();
     }
 
     $(".input-number").keydown(function (e) {
@@ -1408,26 +1539,60 @@
         }
     });
 
-    function updateQty(productId, newValue) {
-        var payload = {
-            product_id: productId,
-            quantity: newValue,
-            _token: "{{ csrf_token() }}"
-        };
+    function updateQty(productId, newValue, $input) {
+        productId = String(productId);
+        newValue = parseInt(newValue, 10);
 
-        if (isLoggedIn && userId) {
-            payload.user_id = userId;
+        if (pendingQtyUpdates[productId]) {
+            return;
         }
 
-        $.ajax({
-            url: "/update-quantity",
-            method: "POST",
-            data: payload,
-            success: function (response) {
-                window.location.reload();
+        var $row = $('.cart-item-row[data-product-id="' + productId + '"]');
+        pendingQtyUpdates[productId] = true;
+        setRowBusy($row, true);
+
+        var body = new URLSearchParams();
+        body.append('product_id', productId);
+        body.append('quantity', String(newValue));
+        body.append('_token', csrfToken);
+        if (isLoggedIn && userId) {
+            body.append('user_id', String(userId));
+        }
+
+        fetch(qtyUpdateUrl, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
             },
-            error: function (error) {
-                console.log("Error updating quantity:", error);
+            body: body.toString(),
+            credentials: 'same-origin'
+        }).then(function (response) {
+            var contentType = response.headers.get('content-type') || '';
+            if (!response.ok || contentType.indexOf('application/json') === -1) {
+                throw new Error('non-json');
+            }
+            return response.json();
+        }).then(function (data) {
+            if (!data || data.ok !== true) {
+                throw new Error('bad-payload');
+            }
+            applyQtyResponse(productId, data, $input);
+        }).catch(function () {
+            fallbackUpdate(productId, newValue);
+        }).finally(function () {
+            pendingQtyUpdates[productId] = false;
+            if ($('.cart-item-row[data-product-id="' + productId + '"]').length) {
+                setRowBusy($row, false);
+                if ($input && $input.length) {
+                    updateButtonState(
+                        $input,
+                        parseInt($input.attr('min'), 10) || 1,
+                        parseInt($input.attr('max'), 10) || 10
+                    );
+                }
             }
         });
     }
@@ -1676,6 +1841,8 @@
         updateWhatsappLink(items);
         return items;
     }
+
+    window.ShaarcoCartSummaryRefresh = refreshSummaryUi;
 
     function waitForPrintImages() {
         var root = document.getElementById('cartSummaryPrintRoot');
