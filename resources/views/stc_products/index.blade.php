@@ -116,12 +116,8 @@
         .best-product-card .offer_contant {
             width: 100%;
         }
-        .best-product-card .best-products-title {
-            font-size: 15px !important;
-            line-height: 1.2;
-            letter-spacing: 0 !important;
-            text-shadow: none !important;
-            margin-bottom: 6px !important;
+        .offer_card .hedding_part.d-flex {
+            margin-bottom: 10px;
         }
         .best-product-card .offer_contant h2 {
             font-size: 13px;
@@ -249,6 +245,12 @@
     .product_slider:hover {
         box-shadow: 0 8px 32px 0 #3887cd44, 0 3px 12px 0 #3887cd33;
         transform: translateY(-6px) scale(1.01);
+    }
+    .offer_card .hedding_part.d-flex {
+        margin-bottom: 30px;
+    }
+    .offer_card .hedding_part.d-flex h2 {
+        margin-bottom: 0;
     }
 </style>
 <!-- machine-text-carousel-start -->
@@ -488,6 +490,20 @@
 
 <div class="offer_card">
     <div class="container">
+        <div class="hedding_part d-flex">
+            <h2>{{ __('shop.most_sold') }}</h2>
+            <div class="btn_all">
+                <a href="{{ route('products', ['filter' => 'best_seller']) }}">{{ __('shop.show_all') }} <svg width="21" height="20" viewBox="0 0 21 20" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17.375 10H3.625" stroke="#3887CD" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M9.25 4.375L3.625 10L9.25 15.625" stroke="#3887CD" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
         <div class="row">
             @foreach ($mostproducts as $product)
                 <div class="col-6">
@@ -498,7 +514,6 @@
                             <div class="d-flex">
 
                                 <div class="offer_contant">
-                                    <h5 class="best-products-title" style="font-size: 2.2rem; font-weight: bold; color: #3887CD; letter-spacing: 1px; text-shadow: 1px 1px 8px #e3eaff; margin-bottom: 18px;">{{ __('shop.most_sold') }}</h5>
                                     <h2>{{$product->name}}</h2>
                                     @if(Auth::guard('local')->check() && Auth::guard('local')->user()->user_type == "loyal")
                                         <div class="product_price">{{$product->loyal_price}}</div>
