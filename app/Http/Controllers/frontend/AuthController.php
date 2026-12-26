@@ -16,6 +16,7 @@ use Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Cart;
 use App\Services\CustomerDeviceLoginService;
+use App\Support\CustomerPhoneNormalizer;
 
 
 
@@ -172,27 +173,57 @@ class AuthController extends Controller
 
     public function log_inData(Request $request)
     {
-
-        $validatedData = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:6'
+        $request->validate([
+            'email' => 'required|string|max:255',
+            'password' => 'required|min:6',
+        ], [], [
+            'email' => __('shop.email_or_phone'),
         ]);
 
-        $email = $request->email;
-        $password = $request->password;
+        $identifier = trim((string) $request->input('email'));
+        $password = (string) $request->input('password');
 
-        $user = Customer::where('email', $email)->first();
+        if (str_contains($identifier, '@')) {
+            $user = Customer::where('email', $identifier)->first();
 
-        if (!$user) {
-            return redirect()->back()->with(['failed' => 'Your account is not registered']);
+            if (!$user) {
+                return redirect()->back()->with(['failed' => __('shop.login_not_registered')]);
+            }
+
+            if (!Hash::check($password, $user->password)) {
+                return redirect()->back()->with([
+                    'status' => 'false',
+                    'failed' => __('shop.login_invalid_credentials'),
+                ]);
+            }
+
+            return $this->finalizeCustomerLogin($user, $request);
         }
 
+        $matches = CustomerPhoneNormalizer::findCustomersByPhone($identifier);
+        $passwordMatches = $matches->filter(function (Customer $candidate) use ($password) {
+            return Hash::check($password, (string) $candidate->password);
+        })->values();
+
+        // Exactly one account with this phone + password: log them in.
+        // Zero or multiple password matches: same generic error (no account leakage).
+        if ($passwordMatches->count() !== 1) {
+            return redirect()->back()->with([
+                'status' => 'false',
+                'failed' => __('shop.login_invalid_credentials'),
+            ]);
+        }
+
+        return $this->finalizeCustomerLogin($passwordMatches->first(), $request);
+    }
+
+    /**
+     * Shared post-credential checks: active status, device lock, guard login, cart merge.
+     */
+    protected function finalizeCustomerLogin(Customer $user, Request $request)
+    {
         if ((string) $user->status !== '1') {
             return redirect()->back()->with(['failed' => CustomerDeviceLoginService::PAUSED_MESSAGE]);
-        }
-
-        if (!Hash::check($password, $user->password)) {
-            return redirect()->back()->with(['status' => 'false', 'failed' => 'The provided credentials do not match our records']);
         }
 
         $deviceLogin = app(CustomerDeviceLoginService::class);
@@ -203,91 +234,12 @@ class AuthController extends Controller
         }
 
         Auth::guard('local')->login($user);
+        $request->session()->regenerate();
         $this->mergeGuestCartAfterLogin($user);
 
         $response = redirect()->route('index')->with(['status' => 'true', 'message' => 'Login successfully']);
 
         return $deviceLogin->queueDeviceCookie($response, $evaluation['device_uid'], $request);
-
-
-        // $validator = Validator::make($request->all(), [
-        //     'phone' => 'required|string|min:10|max:10',
-        //     'password' => 'required|string|min:8',
-
-
-
-        // ], [
-        //     'phone.required' => 'phone number is required.',
-        //     'phone.min' => 'Please enter at least 10 characters.',
-        //     'phone.max' => 'Please enter no more than 10 characters.',
-        //     'password.required' => 'password is required.',
-        //     'password.min' => 'Please enter at least 8 characters.',
-
-        // ]);
-
-        // if ($validator->fails()) {
-        //     return ['status' => false,'message' => $validator->messages()->first()];
-
-        // }
-
-
-        // $phone = $request->phone;
-        // $password = $request->password;
-        // $remember_me = $request->remember_me;
-
-        // if (isset($remember_me) && ($remember_me == '1')) {
-        //     setcookie('login_phone', $phone, time() + 60 * 60 * 24 * 100);
-        //     setcookie('login_password', $password, time() + 60 * 60 * 24 * 100);
-        // } else {
-
-        //     setcookie('login_phone', $phone, time() + 1);
-        //     setcookie('login_password', $password, time() + 1);
-        // }
-
-
-
-        // Check if the user exists
-        // $user = Customer::where('phone', $phone)->first();
-
-        // if (!$user) {
-        //     return response()->json(['status' => 'false', 'message' => 'Your account is not registered']);
-        // }
-
-
-
-        if (auth()->guard('local')->attempt(['phone' => $phone, 'password' => $password])) {
-
-            if (isset($_COOKIE['cart_session'])) {
-
-                $sessionproductIds = Cart::select('product_id')
-                    ->where('user_id', $_COOKIE['cart_session'])
-                    ->groupBy('product_id')
-                    ->get();
-                if (count($sessionproductIds)) {
-                    //if same user_id and same product id then delete first record
-                    $productIds = Cart::select('product_id')
-                        ->where('user_id', $user->id)
-                        ->whereIn('product_id', $sessionproductIds)
-                        ->groupBy('product_id')
-
-                        ->get();
-
-                    foreach ($productIds as $productId) {
-
-                        $firstRecordToDelete = Cart::whereRaw('user_id = "' . $user->id . '"')
-                            ->where('product_id', $productId->product_id)
-                            ->delete();
-
-                    }
-
-                    Cart::where('user_id', $_COOKIE['cart_session'])->update(['user_id' => $user->id]);
-                }
-            }
-
-            return response()->json(['status' => 'true', 'message' => 'Login successfully']);
-        } else {
-            return response()->json(['status' => 'false', 'message' => 'The provided credentials do not match our records']);
-        }
     }
 
     public function log_out()
