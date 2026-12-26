@@ -595,6 +595,7 @@ Route::get('remove_tocart', [FrontendController::class, 'remove_tocart'])->name(
 
 // Route::post('remove_tocart', [FrontendController::class, 'remove_tocart'])->name('remove_tocart');
 Route::get('cart-page', [FrontendController::class, 'add_cartpage'])->name('cart-page');
+Route::post('cart/clear', [FrontendController::class, 'clear_cart'])->name('clear_cart');
 // routes/
 Route::get('/get-cart-data', [FrontendController::class, 'getCartData'])->name('get.cart.data');
 Route::get('/get-cart-count', [FrontendController::class, 'getCartCount'])->name('get.cart.count');
