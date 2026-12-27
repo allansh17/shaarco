@@ -132,9 +132,45 @@ class NozzleFinderTest extends TestCase
         $this->assertStringContainsString('function ltrSpan', $js);
         $this->assertStringContainsString('nf-ltr', $js);
         $this->assertStringContainsString('dir="ltr"', $js);
+        $this->assertStringContainsString('updateAngleCaption', $js);
+        $this->assertStringContainsString('powerShort', $js);
         $this->assertStringNotContainsString('productsUrl', $js);
         $this->assertStringNotContainsString('fetchProducts', $js);
         $this->assertStringNotContainsString('nfProductGrid', $js);
+    }
+
+    public function test_mobile_compact_layout_markup_and_css()
+    {
+        $response = $this->withSession(['locale' => 'en'])->get('/nozzle-finder');
+
+        $response->assertOk();
+        $response->assertSee('id="nfMobileLive"', false);
+        $response->assertSee('class="nf-mobile-live"', false);
+        $response->assertSee('data-nf-out="stamp"', false);
+        $response->assertSee('data-nf-out="powerShort"', false);
+        $response->assertSee('id="nfAngleCaption"', false);
+        $response->assertSee('data-nf-out="angleCaption"', false);
+        $response->assertSee('data-nf-angle-desc=', false);
+        $response->assertSee('class="nf-angle-caption"', false);
+
+        $css = file_get_contents(public_path('stc_css/nozzle-finder.css'));
+        $this->assertStringContainsString('@media (max-width: 767px)', $css);
+        $this->assertStringContainsString('.nf-mobile-live', $css);
+        $this->assertStringContainsString('grid-template-columns: 1fr 1fr', $css);
+        $this->assertStringContainsString('repeat(5, minmax(0, 1fr))', $css);
+        $this->assertStringContainsString('.nf-angle-caption', $css);
+        $this->assertStringContainsString('.nf-result .nf-hero-code', $css);
+        $this->assertStringContainsString('padding: 7px 4px', $css);
+        $this->assertStringContainsString('width: 18px', $css);
+        $this->assertStringContainsString('font-size: 1.2rem', $css);
+        $this->assertStringContainsString('padding: 12px', $css);
+        $this->assertStringContainsString('gap: 12px', $css);
+
+        // Keep the old 2-column phone angle stack removed.
+        $this->assertDoesNotMatchRegularExpression(
+            '/@media \(max-width:\s*575px\)\s*\{\s*\.nf-angles\s*\{\s*grid-template-columns:\s*repeat\(2/',
+            $css
+        );
     }
 
     public function test_page_isolates_numeric_readouts_for_rtl_bidi()

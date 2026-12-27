@@ -230,17 +230,26 @@
   }
 
   function setText(sel, text) {
-    var el = root.querySelector(sel);
-    if (el) {
+    root.querySelectorAll(sel).forEach(function (el) {
       el.textContent = text;
-    }
+    });
   }
 
   function setHtml(sel, html) {
-    var el = root.querySelector(sel);
-    if (el) {
+    root.querySelectorAll(sel).forEach(function (el) {
       el.innerHTML = html;
+    });
+  }
+
+  function updateAngleCaption() {
+    var active = root.querySelector('.nf-angle.is-active');
+    var caption = root.querySelector('[data-nf-out="angleCaption"]');
+    if (!caption) {
+      return;
     }
+    var fromBtn = active && active.getAttribute('data-nf-angle-desc');
+    var fromMeta = angleMeta(state.angle).desc;
+    caption.textContent = fromBtn || fromMeta || '';
   }
 
   function renderCompareRow(kind, size, calc) {
@@ -330,6 +339,7 @@
     var angle = angleMeta(state.angle);
 
     setText('[data-nf-out="industryCode"]', calc.industryCode);
+    setText('[data-nf-out="stamp"]', calc.stampLabel);
     setHtml(
       '[data-nf-out="heroMeta"]',
       '<strong>' +
@@ -354,10 +364,9 @@
     renderCompareRow('tighter', calc.tighter, calc);
     renderCompareRow('looser', calc.looser, calc);
 
-    setText(
-      '[data-nf-out="power"]',
-      formatNum(calc.kw, 2) + ' kW · ' + formatNum(calc.hp, 2) + ' HP'
-    );
+    var powerText = formatNum(calc.kw, 2) + ' kW · ' + formatNum(calc.hp, 2) + ' HP';
+    setText('[data-nf-out="power"]', powerText);
+    setText('[data-nf-out="powerShort"]', powerText);
 
     var hintEl = root.querySelector('[data-nf-out="powerHint"]');
     if (hintEl) {
@@ -367,6 +376,8 @@
           : (labels.powerThree || '> 3 kW: 380V 3-phase recommended')
       );
     }
+
+    updateAngleCaption();
 
     if (waBtn) {
       var text = buildWhatsappText(calc);
@@ -439,6 +450,7 @@
     angleBtns.forEach(function (b) {
       b.classList.toggle('is-active', b === btn);
     });
+    updateAngleCaption();
     updateUi();
   }
 

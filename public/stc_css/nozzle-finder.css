@@ -148,6 +148,7 @@
     font-family: inherit;
     line-height: 1.25;
     transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    text-align: start;
 }
 
 .nf-preset:hover,
@@ -174,10 +175,13 @@
     gap: 8px;
 }
 
-@media (max-width: 575px) {
-    .nf-angles {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.nf-angle-caption {
+    display: none;
+    margin: 8px 0 0;
+    font-size: 0.78rem;
+    color: var(--nf-muted);
+    line-height: 1.35;
+    text-align: center;
 }
 
 .nf-angle {
@@ -413,6 +417,11 @@
     display: inline-block;
 }
 
+/* Compact live result — phones only */
+.nf-mobile-live {
+    display: none;
+}
+
 html[dir="rtl"] .nf-compare-row .nf-compare-pressure {
     text-align: start;
 }
@@ -426,5 +435,279 @@ html[dir="rtl"] .nf-page {
     .nf-wa-btn,
     .nf-preset {
         transition: none;
+    }
+}
+
+/* —— Phone: sleek native-tool density —— */
+@media (max-width: 767px) {
+    .nf-page {
+        padding: 4px 0 28px;
+        overflow-x: hidden;
+    }
+
+    .nf-page .nf-heading {
+        font-size: 1.2rem;
+        margin: 0 0 4px;
+    }
+
+    .nf-page .nf-lead {
+        display: none;
+    }
+
+    .nf-mobile-live {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 72px;
+        max-height: 84px;
+        margin: 0 0 12px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: linear-gradient(160deg, #1B4F79 0%, #3887CD 55%, #5BA3DC 100%);
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(27, 79, 121, 0.28);
+    }
+
+    .nf-mobile-live-main {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .nf-mobile-live-code {
+        font-size: 1.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nf-mobile-live-meta {
+        margin-top: 2px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        opacity: 0.95;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .nf-mobile-live-sep {
+        opacity: 0.7;
+    }
+
+    .nf-mobile-live-label {
+        flex-shrink: 0;
+        font-size: 0.68rem;
+        font-weight: 600;
+        opacity: 0.85;
+        max-width: 5.5rem;
+        text-align: end;
+        line-height: 1.25;
+    }
+
+    html[dir="rtl"] .nf-mobile-live-label {
+        text-align: start;
+    }
+
+    .nf-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .nf-panel {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .nf-panel h2 {
+        font-size: 0.92rem;
+        margin: 0 0 8px;
+    }
+
+    .nf-field {
+        margin-bottom: 10px;
+    }
+
+    .nf-field label {
+        font-size: 0.8rem;
+        margin-bottom: 4px;
+    }
+
+    .nf-input-row {
+        gap: 6px;
+    }
+
+    .nf-input-row input[type="number"] {
+        padding: 8px 10px;
+        font-size: 1rem;
+        border-radius: 8px;
+    }
+
+    .nf-unit-toggle {
+        border-radius: 8px;
+    }
+
+    .nf-unit-toggle button {
+        padding: 0 8px;
+        min-width: 44px;
+        font-size: 0.75rem;
+    }
+
+    .nf-presets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin: 2px 0 12px;
+    }
+
+    .nf-preset {
+        border-radius: 10px;
+        padding: 6px 8px;
+        font-size: 0.72rem;
+        min-width: 0;
+    }
+
+    .nf-preset .nf-ltr {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .nf-preset small {
+        font-size: 0.64rem;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nf-angles {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .nf-angle {
+        padding: 7px 4px;
+        border-radius: 10px;
+        border-width: 1.5px;
+    }
+
+    .nf-angle.is-active {
+        box-shadow: 0 0 0 2px rgba(56, 135, 205, 0.18);
+    }
+
+    .nf-angle .nf-swatch {
+        width: 18px;
+        height: 18px;
+        margin: 0 auto 4px;
+    }
+
+    .nf-angle .nf-angle-deg {
+        font-size: 0.78rem;
+    }
+
+    .nf-angle .nf-angle-name {
+        font-size: 0.58rem;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nf-angle .nf-angle-desc {
+        display: none;
+    }
+
+    .nf-angle-caption {
+        display: block;
+    }
+
+    .nf-result {
+        position: static;
+    }
+
+    .nf-result .nf-result-heading {
+        margin-bottom: 8px;
+    }
+
+    /* Hero already shown in the top live strip — skip duplicate on phones */
+    .nf-result .nf-hero-code {
+        display: none;
+    }
+
+    .nf-stat-grid {
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .nf-stat {
+        padding: 8px 10px;
+        border-radius: 8px;
+    }
+
+    .nf-stat .nf-stat-label {
+        font-size: 0.66rem;
+        margin-bottom: 2px;
+    }
+
+    .nf-stat .nf-stat-value {
+        font-size: 0.88rem;
+    }
+
+    .nf-compare {
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .nf-compare-row {
+        padding: 8px 10px;
+        border-radius: 8px;
+        gap: 8px;
+    }
+
+    .nf-compare-row .nf-compare-title {
+        font-size: 0.76rem;
+    }
+
+    .nf-compare-row .nf-compare-sub {
+        font-size: 0.68rem;
+    }
+
+    .nf-compare-row .nf-compare-pressure {
+        font-size: 0.76rem;
+    }
+
+    .nf-power {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+    }
+
+    .nf-power .nf-power-value {
+        font-size: 0.95rem;
+    }
+
+    .nf-power .nf-power-hint {
+        font-size: 0.74rem;
+    }
+
+    .nf-wa-btn {
+        padding: 11px 14px;
+        font-size: 0.88rem;
+        border-radius: 10px;
+    }
+
+    .breadcrumb_card {
+        padding-top: 6px;
+        padding-bottom: 4px;
+    }
+
+    .breadcrumb_card .breadcrumb {
+        margin-bottom: 0;
+        font-size: 0.82rem;
     }
 }
