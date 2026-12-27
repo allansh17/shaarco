@@ -161,6 +161,8 @@ return [
     'whatsapp_inquire' => 'اريد الاستفسار عن هذا المنتج من موقعكم الالكتروني',
     'badge_new' => 'جديد',
     'out_of_stock' => 'نفد من المخزون',
+    'live_search_view_all' => "عرض جميع نتائج ':query'",
+    'live_search_no_results' => 'لم يتم العثور على منتجات',
 
     // سياسة الخصوصية وحذف الحساب (متطلبات متجر Google Play)
     'privacy_policy' => 'سياسة الخصوصية',

@@ -48,6 +48,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\MasterEmailTemplateController;
 use App\Http\Controllers\frontend\ProductDataController;
+use App\Http\Controllers\frontend\LiveSearchController;
 use App\Http\Controllers\frontend\Auth\UserloginController;
 use App\Http\Controllers\Admin\Report\ReportStaffController;
 use App\Http\Controllers\Admin\Report\ReportCustomerController;
@@ -103,6 +104,7 @@ Route::post('/account-deletion', [AccountDeletionController::class, 'submit'])->
 Route::post('/submit-contact', [ContactController::class, 'submitContact'])->middleware('throttle:3,60')->name('contactsubmit');
 // routes/web.php
 Route::get('/searchproduct', [ProductController::class, 'searchproduct'])->name('searchproduct');
+Route::get('/search/suggest', [LiveSearchController::class, 'suggest'])->name('search.suggest');
 
 // Route::get('/category/{id}', [HomeController::class, 'filterByCategory'])->name('categoryfilter');
 

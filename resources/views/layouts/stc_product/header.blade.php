@@ -33,6 +33,7 @@
     <!-- custome-css -->
     <link rel="stylesheet" href="{{ asset('stc_css/style.css') }}?v={{ @filemtime(public_path('stc_css/style.css')) ?: time() }}" />
     <link rel="stylesheet" href="{{ asset('stc_css/water-effects.css') }}?v={{ @filemtime(public_path('stc_css/water-effects.css')) ?: time() }}" />
+    <link rel="stylesheet" href="{{ asset('stc_css/live-search.css') }}?v={{ @filemtime(public_path('stc_css/live-search.css')) ?: time() }}" />
 
     <title>@yield('title', __('shop.home'))</title>
     @stack('head')
@@ -653,6 +654,11 @@
             $(window).on("resize", refreshHeroCarousel);
             $('#search').on('keydown', function (e) {
                 if (e.key === 'Enter') {
+                    // Live search handles Enter when a dropdown row is highlighted
+                    // (stopImmediatePropagation). Otherwise keep the normal search fallback.
+                    if (e.isDefaultPrevented && e.isDefaultPrevented()) {
+                        return;
+                    }
                     e.preventDefault();
 
                     var query = $(this).val();
@@ -668,26 +674,14 @@
 
             // Function to perform the search
             function searchProduct(query) {
-                $.ajax({
-                    url: '/searchproduct',
-                    type: 'GET',
-                    data: { query: query },
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function (response) {
-                        if (response.status) {
-                            let redirectUrl = '/product-list?query=' + encodeURIComponent(query);
-                            window.location.href = redirectUrl;
-                        } else {
-                            console.log('No products found.');
-                        }
-                    },
-                    error: function (xhr) {
-                        console.log('Error:', xhr.responseText);
-                    }
-                });
+                query = (query || '').toString().trim();
+                if (!query) {
+                    return;
+                }
+                // Same destination as live-search "View all" / unselected Enter fallback.
+                window.location.href = '/product-list?query=' + encodeURIComponent(query);
             }
+            window.shaarcoSearchProduct = searchProduct;
 
 
         });
@@ -873,6 +867,19 @@
     </script>
 
     <script src="{{ asset('stc_css/js/water-ripple.js') }}?v={{ @filemtime(public_path('stc_css/js/water-ripple.js')) ?: time() }}" defer></script>
+    <script>
+        window.ShaarcoLiveSearch = {
+            endpoint: @json(route('search.suggest')),
+            resultsUrl: @json(url('/product-list')),
+            locale: @json($siteLocale),
+            labels: {
+                viewAll: @json(__('shop.live_search_view_all')),
+                noResults: @json(__('shop.live_search_no_results')),
+                outOfStock: @json(__('shop.out_of_stock'))
+            }
+        };
+    </script>
+    <script src="{{ asset('stc_css/js/live-search.js') }}?v={{ @filemtime(public_path('stc_css/js/live-search.js')) ?: time() }}" defer></script>
 
 </body>
 
