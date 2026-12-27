@@ -16,7 +16,7 @@
 
   var layer = host.querySelector('.pressure-wash-layer');
   var canvas = host.querySelector('.pressure-wash-canvas');
-  var replayBtn = host.querySelector('.pressure-wash-replay');
+  var modeBtn = host.querySelector('.pressure-wash-replay');
   if (!layer || !canvas) {
     return;
   }
@@ -29,7 +29,14 @@
   var FAN_DEG = 25;
   var FAN_RAD = (FAN_DEG * Math.PI) / 180;
   var DURATION_MS = 3700;
+  var ERASE_STEP_PX = 9;
+  var NOZZLE_SMOOTH = 0.38;
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  var labelReplay =
+    (modeBtn && modeBtn.getAttribute('data-label-replay')) || 'Replay wash';
+  var labelExit =
+    (modeBtn && modeBtn.getAttribute('data-label-exit')) || 'Exit wash';
 
   var grime = document.createElement('canvas');
   var grimeCtx = grime.getContext('2d');
@@ -43,14 +50,133 @@
   var sprayY = 0;
   var sprayPrevX = 0;
   var sprayPrevY = 0;
+  var displayX = 0;
+  var displayY = 0;
+  var sprayAngle = 0;
   var spraying = false;
+  var activePointerId = null;
   var mist = [];
   var droplets = [];
   var drips = [];
   var fadeOutStarted = false;
+  var carouselPaused = false;
+  var savedCarouselOpts = null;
+  var prevHtmlOverflow = '';
+  var prevBodyOverflow = '';
+  var pageScrollLocked = false;
 
   function rand(min, max) {
     return min + Math.random() * (max - min);
+  }
+
+  function setModeButton(mode) {
+    if (!modeBtn) {
+      return;
+    }
+    if (mode === 'exit') {
+      modeBtn.textContent = labelExit;
+      modeBtn.classList.add('is-exit', 'is-visible');
+      modeBtn.setAttribute('aria-label', labelExit);
+      modeBtn.disabled = false;
+    } else if (mode === 'replay') {
+      modeBtn.textContent = labelReplay;
+      modeBtn.classList.remove('is-exit');
+      modeBtn.classList.add('is-visible');
+      modeBtn.setAttribute('aria-label', labelReplay);
+      modeBtn.disabled = false;
+    } else {
+      modeBtn.classList.remove('is-visible', 'is-exit');
+      modeBtn.textContent = labelReplay;
+      modeBtn.setAttribute('aria-label', labelReplay);
+      modeBtn.disabled = true;
+    }
+  }
+
+  function heroCarousels() {
+    if (!window.jQuery) {
+      return [];
+    }
+    return host.querySelectorAll('.hero_carousel.owl-loaded');
+  }
+
+  function lockPageScroll() {
+    if (pageScrollLocked) {
+      return;
+    }
+    prevHtmlOverflow = document.documentElement.style.overflow;
+    prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    pageScrollLocked = true;
+  }
+
+  function unlockPageScroll() {
+    if (!pageScrollLocked) {
+      return;
+    }
+    document.documentElement.style.overflow = prevHtmlOverflow || '';
+    document.body.style.overflow = prevBodyOverflow || '';
+    pageScrollLocked = false;
+  }
+
+  function pauseHeroCarousel() {
+    if (carouselPaused) {
+      return;
+    }
+    savedCarouselOpts = [];
+    if (window.jQuery) {
+      var $ = window.jQuery;
+      var nodes = heroCarousels();
+      for (var i = 0; i < nodes.length; i++) {
+        var $el = $(nodes[i]);
+        var owl = $el.data('owl.carousel');
+        if (!owl) {
+          continue;
+        }
+        savedCarouselOpts.push({
+          $el: $el,
+          touchDrag: owl.settings.touchDrag,
+          mouseDrag: owl.settings.mouseDrag,
+          pullDrag: owl.settings.pullDrag,
+          autoplay: owl.settings.autoplay
+        });
+        $el.trigger('stop.owl.autoplay');
+        owl.settings.touchDrag = false;
+        owl.settings.mouseDrag = false;
+        owl.settings.pullDrag = false;
+        owl.settings.autoplay = false;
+      }
+    }
+    host.classList.add('is-wash-interactive');
+    lockPageScroll();
+    carouselPaused = true;
+  }
+
+  function resumeHeroCarousel() {
+    if (!carouselPaused) {
+      unlockPageScroll();
+      return;
+    }
+    host.classList.remove('is-wash-interactive');
+    if (savedCarouselOpts && window.jQuery) {
+      for (var i = 0; i < savedCarouselOpts.length; i++) {
+        var item = savedCarouselOpts[i];
+        var owl = item.$el.data('owl.carousel');
+        if (!owl) {
+          continue;
+        }
+        owl.settings.touchDrag = item.touchDrag;
+        owl.settings.mouseDrag = item.mouseDrag;
+        owl.settings.pullDrag = item.pullDrag;
+        owl.settings.autoplay = item.autoplay;
+        if (item.autoplay) {
+          item.$el.trigger('play.owl.autoplay', [owl.settings.autoplayTimeout || 5000]);
+        }
+      }
+    }
+    savedCarouselOpts = null;
+    carouselPaused = false;
+    unlockPageScroll();
   }
 
   function resize() {
@@ -79,20 +205,19 @@
     grimeCtx.fillStyle = g;
     grimeCtx.fillRect(0, 0, width, height);
 
-    // Mottled industrial dust / weathered concrete
     var blotches = Math.floor((width * height) / 900);
     for (var i = 0; i < blotches; i++) {
       var x = Math.random() * width;
       var y = Math.random() * height;
       var r = rand(6, 28);
       var shade = rand(40, 95);
-      grimeCtx.fillStyle = 'rgba(' + shade + ',' + (shade - 8) + ',' + (shade - 16) + ',' + rand(0.08, 0.28) + ')';
+      grimeCtx.fillStyle =
+        'rgba(' + shade + ',' + (shade - 8) + ',' + (shade - 16) + ',' + rand(0.08, 0.28) + ')';
       grimeCtx.beginPath();
       grimeCtx.ellipse(x, y, r * rand(0.7, 1.4), r, rand(0, Math.PI), 0, Math.PI * 2);
       grimeCtx.fill();
     }
 
-    // Fine grit noise (chunked for speed)
     var step = 4;
     for (var gy = 0; gy < height; gy += step) {
       for (var gx = 0; gx < width; gx += step) {
@@ -100,12 +225,12 @@
           continue;
         }
         var n = rand(50, 120);
-        grimeCtx.fillStyle = 'rgba(' + n + ',' + (n - 10) + ',' + (n - 20) + ',' + rand(0.04, 0.14) + ')';
+        grimeCtx.fillStyle =
+          'rgba(' + n + ',' + (n - 10) + ',' + (n - 20) + ',' + rand(0.04, 0.14) + ')';
         grimeCtx.fillRect(gx, gy, step, step);
       }
     }
 
-    // Streaky runoff stains
     for (var s = 0; s < 18; s++) {
       var sx = rand(0, width);
       grimeCtx.strokeStyle = 'rgba(55, 48, 40, ' + rand(0.12, 0.28) + ')';
@@ -163,16 +288,12 @@
     return { x: x, y: y, dir: dir };
   }
 
-  function eraseFan(ix, iy, angle) {
+  function eraseFanImpact(ix, iy, angle) {
     var reach = Math.max(width, height) * 0.22;
     var half = FAN_RAD / 2;
     grimeCtx.save();
     grimeCtx.globalCompositeOperation = 'destination-out';
-    grimeCtx.beginPath();
-    grimeCtx.moveTo(ix, iy);
-    grimeCtx.arc(ix, iy, reach * 0.08, angle - half, angle + half);
-    grimeCtx.closePath();
-    // Flat triangular footprint along the impact line
+
     var tipReach = reach * 0.55;
     var ax = ix + Math.cos(angle - half) * tipReach;
     var ay = iy + Math.sin(angle - half) * tipReach;
@@ -186,15 +307,36 @@
     grimeCtx.fillStyle = 'rgba(0,0,0,0.92)';
     grimeCtx.fill();
 
-    // Soft soft-edge scrub along the stroke
-    grimeCtx.lineWidth = 28;
-    grimeCtx.lineCap = 'round';
-    grimeCtx.strokeStyle = 'rgba(0,0,0,0.55)';
+    // Soft round scrub so interpolated stamps blend into a continuous stripe
     grimeCtx.beginPath();
-    grimeCtx.moveTo(sprayPrevX, sprayPrevY);
-    grimeCtx.lineTo(ix, iy);
-    grimeCtx.stroke();
+    grimeCtx.arc(ix, iy, 16, 0, Math.PI * 2);
+    grimeCtx.fillStyle = 'rgba(0,0,0,0.72)';
+    grimeCtx.fill();
+
     grimeCtx.restore();
+  }
+
+  /**
+   * Stamp erase footprints every ~8–10px along prev→curr so fast swipes leave no gaps.
+   */
+  function eraseFanSegment(x0, y0, x1, y1) {
+    var dx = x1 - x0;
+    var dy = y1 - y0;
+    var dist = Math.hypot(dx, dy);
+    var angle = dist > 0.001 ? Math.atan2(dy, dx) : sprayAngle || 0;
+    sprayAngle = angle;
+
+    if (dist < 0.5) {
+      eraseFanImpact(x1, y1, angle);
+      return angle;
+    }
+
+    var steps = Math.max(1, Math.ceil(dist / ERASE_STEP_PX));
+    for (var i = 1; i <= steps; i++) {
+      var t = i / steps;
+      eraseFanImpact(x0 + dx * t, y0 + dy * t, angle);
+    }
+    return angle;
   }
 
   function spawnEffects(ix, iy, angle, intensity) {
@@ -233,7 +375,6 @@
   }
 
   function drawLance(ix, iy, dir) {
-    // Lance approaches from off-banner, tracking impact
     var fromRight = dir < 0;
     var tipX = ix + (fromRight ? 36 : -36);
     var tipY = iy - 28;
@@ -250,7 +391,6 @@
 
     ctx.save();
 
-    // Stainless lance body
     var grad = ctx.createLinearGradient(buttX, buttY, tipX, tipY);
     grad.addColorStop(0, '#9aa3ad');
     grad.addColorStop(0.45, '#e8edf2');
@@ -263,7 +403,6 @@
     ctx.lineTo(tipX - ux * 18, tipY - uy * 18);
     ctx.stroke();
 
-    // Highlight stripe
     ctx.strokeStyle = 'rgba(255,255,255,0.55)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -271,7 +410,6 @@
     ctx.lineTo(tipX - ux * 22 + px * 2, tipY - uy * 22 + py * 2);
     ctx.stroke();
 
-    // Brass quick-connect collar
     var cx = tipX - ux * 22;
     var cy = tipY - uy * 22;
     ctx.fillStyle = '#c6923c';
@@ -283,7 +421,6 @@
     ctx.ellipse(cx - ux * 2, cy - uy * 2, 7, 4.5, Math.atan2(uy, ux), 0, Math.PI * 2);
     ctx.fill();
 
-    // Green 25° fan-jet nozzle tip
     ctx.fillStyle = '#2f9e44';
     ctx.beginPath();
     ctx.moveTo(tipX - ux * 14 + px * 5, tipY - uy * 14 + py * 5);
@@ -307,7 +444,6 @@
     var reach = Math.max(dist, 40);
 
     ctx.save();
-    // Soft V cone
     var fan = ctx.createLinearGradient(tipX, tipY, ix, iy);
     fan.addColorStop(0, 'rgba(220, 245, 255, 0.15)');
     fan.addColorStop(0.45, 'rgba(186, 230, 253, 0.35)');
@@ -326,7 +462,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // High-velocity streaks inside the fan
     for (var i = 0; i < 10; i++) {
       var a = angle + rand(-half, half);
       var start = rand(0.15, 0.45) * reach;
@@ -339,7 +474,6 @@
       ctx.stroke();
     }
 
-    // Bright frothy impact line
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
@@ -371,7 +505,7 @@
         mist.splice(i, 1);
         continue;
       }
-      ctx.fillStyle = 'rgba(226, 242, 255,' + (0.22 * m.life) + ')';
+      ctx.fillStyle = 'rgba(226, 242, 255,' + 0.22 * m.life + ')';
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fill();
@@ -379,7 +513,7 @@
 
     for (var j = droplets.length - 1; j >= 0; j--) {
       var d = droplets[j];
-      d.vy += 0.22; // gravity arc
+      d.vy += 0.22;
       d.x += d.vx;
       d.y += d.vy;
       d.life -= dt * 1.4;
@@ -387,7 +521,7 @@
         droplets.splice(j, 1);
         continue;
       }
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.75 * d.life) + ')';
+      ctx.fillStyle = 'rgba(255,255,255,' + 0.75 * d.life + ')';
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fill();
@@ -402,12 +536,19 @@
         drips.splice(k, 1);
         continue;
       }
-      ctx.strokeStyle = 'rgba(186, 230, 253,' + (0.45 * dr.life) + ')';
+      ctx.strokeStyle = 'rgba(186, 230, 253,' + 0.45 * dr.life + ')';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(dr.x, dr.y);
       ctx.lineTo(dr.x + 0.4, dr.y + dr.len);
       ctx.stroke();
+    }
+  }
+
+  function ensureLoop() {
+    if (!rafId) {
+      running = true;
+      rafId = requestAnimationFrame(frame);
     }
   }
 
@@ -424,35 +565,37 @@
 
     ctx.clearRect(0, 0, width, height);
 
-    var pos;
     var dir = 1;
     if (!interactive) {
-      pos = pathAt(t);
+      var pos = pathAt(t);
       sprayPrevX = sprayX || pos.x;
       sprayPrevY = sprayY || pos.y;
-      sprayX = pos.x;
-      sprayY = pos.y;
+      eraseFanSegment(sprayPrevX, sprayPrevY, pos.x, pos.y);
+      sprayX = displayX = pos.x;
+      sprayY = displayY = pos.y;
       dir = pos.dir;
-      eraseFan(sprayX, sprayY, dir > 0 ? 0 : Math.PI);
       spawnEffects(sprayX, sprayY, dir > 0 ? -0.35 : Math.PI + 0.35, 1);
     } else if (spraying) {
-      eraseFan(sprayX, sprayY, Math.atan2(sprayY - sprayPrevY, sprayX - sprayPrevX) || 0);
-      spawnEffects(sprayX, sprayY, Math.atan2(sprayY - (sprayY - 28), sprayX - (sprayX - 36 * (sprayX > width / 2 ? -1 : 1))), 1.1);
+      // Smooth nozzle toward the latest finger position (buttery, no jumps)
+      displayX += (sprayX - displayX) * NOZZLE_SMOOTH;
+      displayY += (sprayY - displayY) * NOZZLE_SMOOTH;
       dir = sprayX > width / 2 ? -1 : 1;
+      spawnEffects(displayX, displayY, sprayAngle || (dir > 0 ? -0.35 : Math.PI + 0.35), 0.85);
+    } else {
+      displayX += (sprayX - displayX) * NOZZLE_SMOOTH;
+      displayY += (sprayY - displayY) * NOZZLE_SMOOTH;
     }
 
-    // Draw remaining grime
     ctx.drawImage(grime, 0, 0, width, height);
 
     if ((!interactive && t < 1) || (interactive && spraying)) {
-      var lance = drawLance(sprayX, sprayY, dir);
-      drawWaterFan(lance.tipX, lance.tipY, sprayX, sprayY, lance.angle);
+      var lance = drawLance(displayX, displayY, dir);
+      drawWaterFan(lance.tipX, lance.tipY, displayX, displayY, lance.angle);
     }
 
     updateParticles(dt);
 
     if (!interactive && t >= 1) {
-      // Finish remaining mist briefly then fade out
       if (!fadeOutStarted) {
         fadeOutStarted = true;
         layer.classList.add('is-fading');
@@ -460,11 +603,12 @@
       }
       if (mist.length || droplets.length || drips.length) {
         rafId = requestAnimationFrame(frame);
+      } else {
+        rafId = 0;
       }
       return;
     }
 
-    // Interactive idle: keep a still grime frame, but stop the loop (0% CPU) until the next spray
     if (interactive && !spraying && !mist.length && !droplets.length && !drips.length) {
       rafId = 0;
       return;
@@ -481,20 +625,52 @@
     }
   }
 
+  function releasePointerCaptureSafe() {
+    if (activePointerId != null && layer.releasePointerCapture) {
+      try {
+        layer.releasePointerCapture(activePointerId);
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    activePointerId = null;
+  }
+
   function finishWash() {
     stopLoop();
     mist = [];
     droplets = [];
     drips = [];
+    spraying = false;
+    interactive = false;
+    releasePointerCaptureSafe();
+    resumeHeroCarousel();
     ctx.clearRect(0, 0, width, height);
     layer.classList.remove('is-fading', 'is-interactive');
     layer.style.display = 'none';
-    interactive = false;
+    layer.style.opacity = '1';
+    setModeButton('replay');
+  }
+
+  function exitWash() {
+    // Immediate clean exit from interactive mode
+    stopLoop();
+    mist = [];
+    droplets = [];
+    drips = [];
     spraying = false;
-    if (replayBtn) {
-      replayBtn.disabled = false;
-      replayBtn.classList.add('is-visible');
-    }
+    interactive = false;
+    fadeOutStarted = false;
+    releasePointerCaptureSafe();
+    resumeHeroCarousel();
+    layer.classList.add('is-fading');
+    setTimeout(function () {
+      ctx.clearRect(0, 0, width, height);
+      layer.classList.remove('is-fading', 'is-interactive');
+      layer.style.display = 'none';
+      layer.style.opacity = '1';
+      setModeButton('replay');
+    }, 280);
   }
 
   function startAutoWash() {
@@ -502,6 +678,8 @@
     fadeOutStarted = false;
     interactive = false;
     spraying = false;
+    releasePointerCaptureSafe();
+    resumeHeroCarousel();
     layer.style.display = '';
     layer.classList.remove('is-fading', 'is-interactive');
     layer.style.opacity = '1';
@@ -511,12 +689,9 @@
     buildGrime();
     startTs = 0;
     var first = pathAt(0);
-    sprayX = sprayPrevX = first.x;
-    sprayY = sprayPrevY = first.y;
-    if (replayBtn) {
-      replayBtn.classList.remove('is-visible');
-      replayBtn.disabled = true;
-    }
+    sprayX = sprayPrevX = displayX = first.x;
+    sprayY = sprayPrevY = displayY = first.y;
+    setModeButton('hidden');
     running = true;
     rafId = requestAnimationFrame(frame);
   }
@@ -526,6 +701,7 @@
     fadeOutStarted = false;
     interactive = true;
     spraying = false;
+    releasePointerCaptureSafe();
     layer.style.display = '';
     layer.style.opacity = '1';
     layer.classList.remove('is-fading');
@@ -534,78 +710,172 @@
     droplets = [];
     drips = [];
     buildGrime();
+    sprayX = sprayPrevX = displayX = width * 0.5;
+    sprayY = sprayPrevY = displayY = height * 0.5;
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(grime, 0, 0, width, height);
-    if (replayBtn) {
-      replayBtn.disabled = false;
-      replayBtn.classList.add('is-visible');
-    }
+    pauseHeroCarousel();
+    setModeButton('exit');
     running = true;
     rafId = requestAnimationFrame(frame);
   }
 
-  function pointerPos(e) {
-    var rect = canvas.getBoundingClientRect();
-    var clientX = e.clientX;
-    var clientY = e.clientY;
-    if (e.touches && e.touches[0]) {
+  function clientPoint(e) {
+    var clientX;
+    var clientY;
+    if (e.touches && e.touches.length) {
       clientX = e.touches[0].clientX;
       clientY = e.touches[0].clientY;
+    } else if (e.changedTouches && e.changedTouches.length) {
+      clientX = e.changedTouches[0].clientX;
+      clientY = e.changedTouches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
     }
+    return { clientX: clientX, clientY: clientY };
+  }
+
+  function pointerPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var pt = clientPoint(e);
     return {
-      x: ((clientX - rect.left) / rect.width) * width,
-      y: ((clientY - rect.top) / rect.height) * height
+      x: ((pt.clientX - rect.left) / rect.width) * width,
+      y: ((pt.clientY - rect.top) / rect.height) * height
     };
   }
 
-  function onPointerDown(e) {
+  function isPrimaryPointer(e) {
+    if (e.pointerId == null) {
+      return true;
+    }
+    if (activePointerId == null) {
+      return true;
+    }
+    return e.pointerId === activePointerId;
+  }
+
+  function beginSpray(e) {
     if (!interactive) {
       return;
     }
-    // Do not preventDefault on touchstart/pointerdown so vertical page scroll stays free;
-    // once the user starts dragging we track spray without blocking the document scroll chain.
+    // Ignore secondary fingers while one spray is already active
+    if (activePointerId != null && e.pointerId != null && e.pointerId !== activePointerId) {
+      return;
+    }
+
+    if (typeof e.preventDefault === 'function') {
+      e.preventDefault();
+    }
+    if (typeof e.stopPropagation === 'function') {
+      e.stopPropagation();
+    }
+
     var p = pointerPos(e);
-    sprayPrevX = sprayX = p.x;
-    sprayPrevY = sprayY = p.y;
+    sprayPrevX = sprayX = displayX = p.x;
+    sprayPrevY = sprayY = displayY = p.y;
     spraying = true;
+    activePointerId = e.pointerId != null ? e.pointerId : 'touch';
+
     if (e.pointerId != null && layer.setPointerCapture) {
       try {
         layer.setPointerCapture(e.pointerId);
-      } catch (err) { /* older WebViews */ }
+      } catch (err) {
+        /* older WebViews */
+      }
     }
-    // Resume the render loop if it idled after the last spray
-    if (!rafId) {
-      running = true;
-      rafId = requestAnimationFrame(frame);
+
+    eraseFanImpact(p.x, p.y, sprayAngle || 0);
+    ensureLoop();
+  }
+
+  function moveSpray(e) {
+    if (!interactive || !spraying || !isPrimaryPointer(e)) {
+      return;
     }
+    if (typeof e.preventDefault === 'function') {
+      e.preventDefault();
+    }
+    if (typeof e.stopPropagation === 'function') {
+      e.stopPropagation();
+    }
+
+    var p = pointerPos(e);
+    // Always interpolate from the last accepted point → current, so fast swipes stay continuous
+    eraseFanSegment(sprayX, sprayY, p.x, p.y);
+    sprayPrevX = sprayX;
+    sprayPrevY = sprayY;
+    sprayX = p.x;
+    sprayY = p.y;
+    ensureLoop();
+  }
+
+  function endSpray(e) {
+    if (!interactive) {
+      return;
+    }
+    if (e && e.pointerId != null && activePointerId != null && e.pointerId !== activePointerId) {
+      return;
+    }
+    if (e && typeof e.stopPropagation === 'function') {
+      e.stopPropagation();
+    }
+    spraying = false;
+    releasePointerCaptureSafe();
+  }
+
+  function onPointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) {
+      return;
+    }
+    beginSpray(e);
   }
 
   function onPointerMove(e) {
-    if (!interactive || !spraying) {
-      return;
-    }
-    sprayPrevX = sprayX;
-    sprayPrevY = sprayY;
-    var p = pointerPos(e);
-    sprayX = p.x;
-    sprayY = p.y;
+    moveSpray(e);
   }
 
-  function onPointerUp() {
-    spraying = false;
+  function onPointerUp(e) {
+    endSpray(e);
   }
 
-  layer.addEventListener('pointerdown', onPointerDown, { passive: false });
-  layer.addEventListener('pointermove', onPointerMove, { passive: false });
-  layer.addEventListener('pointerup', onPointerUp);
-  layer.addEventListener('pointercancel', onPointerUp);
-  layer.addEventListener('pointerleave', onPointerUp);
+  function onTouchStart(e) {
+    beginSpray(e);
+  }
 
-  if (replayBtn) {
-    replayBtn.addEventListener('click', function (e) {
+  function onTouchMove(e) {
+    moveSpray(e);
+  }
+
+  function onTouchEnd(e) {
+    endSpray(e);
+  }
+
+  // Prefer Pointer Events when available (covers mouse + modern Android WebView).
+  // Fall back to Touch Events only when PointerEvent is missing, so we never double-fire.
+  // Always use { passive: false } so preventDefault can block scroll / pull-to-refresh / carousel swipe.
+  // Do NOT listen to pointerleave — edge wobble used to drop the drag.
+  if (window.PointerEvent) {
+    layer.addEventListener('pointerdown', onPointerDown, { passive: false });
+    layer.addEventListener('pointermove', onPointerMove, { passive: false });
+    layer.addEventListener('pointerup', onPointerUp, { passive: false });
+    layer.addEventListener('pointercancel', onPointerUp, { passive: false });
+  } else {
+    layer.addEventListener('touchstart', onTouchStart, { passive: false });
+    layer.addEventListener('touchmove', onTouchMove, { passive: false });
+    layer.addEventListener('touchend', onTouchEnd, { passive: false });
+    layer.addEventListener('touchcancel', onTouchEnd, { passive: false });
+  }
+
+  if (modeBtn) {
+    modeBtn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      startInteractiveReplay();
+      if (interactive) {
+        exitWash();
+      } else {
+        startInteractiveReplay();
+      }
     });
   }
 
@@ -613,10 +883,10 @@
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      var wasRunning = running;
       var wasInteractive = interactive;
+      var layerHidden = layer.style.display === 'none';
       resize();
-      if (!wasRunning && layer.style.display === 'none') {
+      if (layerHidden && !wasInteractive) {
         return;
       }
       if (wasInteractive) {
@@ -626,7 +896,6 @@
     }, 120);
   });
 
-  // Boot after layout so hero dimensions are accurate
   function boot() {
     resize();
     startAutoWash();
@@ -635,7 +904,6 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
-    // Defer one frame so owl-carousel can settle height
     requestAnimationFrame(boot);
   }
 })();
