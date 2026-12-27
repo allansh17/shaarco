@@ -1,0 +1,140 @@
+/**
+ * ShaarCo storefront water effects
+ * - Hero pressure-wash sweep overlay
+ * - Button water-ripple tap rings
+ */
+
+/* ---------- Pressure-wash hero overlay ---------- */
+.hero_card.pressure-wash-host {
+  position: relative;
+}
+
+.pressure-wash-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.pressure-wash-layer.is-interactive {
+  /* Capture spray drags only; vertical pan still scrolls the page on mobile */
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.pressure-wash-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pressure-wash-layer.is-interactive .pressure-wash-canvas {
+  pointer-events: auto;
+}
+
+.pressure-wash-replay {
+  position: absolute;
+  bottom: 12px;
+  z-index: 25;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+  cursor: pointer;
+}
+
+html[dir="ltr"] .pressure-wash-replay,
+.pressure-wash-replay {
+  right: 12px;
+  left: auto;
+}
+
+html[dir="rtl"] .pressure-wash-replay {
+  left: 12px;
+  right: auto;
+}
+
+.pressure-wash-replay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.pressure-wash-replay:hover,
+.pressure-wash-replay:focus-visible {
+  background: #fff;
+  outline: 2px solid rgba(56, 135, 205, 0.55);
+  outline-offset: 2px;
+}
+
+.pressure-wash-replay:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pressure-wash-layer.is-fading {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressure-wash-layer,
+  .pressure-wash-replay {
+    display: none !important;
+  }
+}
+
+/* ---------- Button water ripple ---------- */
+.shaarco-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.shaarco-water-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(0);
+  animation: shaarco-water-ripple 600ms ease-out forwards;
+  will-change: transform, opacity;
+  z-index: 2;
+}
+
+.shaarco-water-ripple--dark {
+  background: rgba(186, 230, 253, 0.65);
+}
+
+.shaarco-water-ripple--light {
+  background: rgba(14, 165, 233, 0.3);
+}
+
+@keyframes shaarco-water-ripple {
+  to {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shaarco-water-ripple {
+    display: none !important;
+    animation: none !important;
+  }
+}

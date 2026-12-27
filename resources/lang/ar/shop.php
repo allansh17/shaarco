@@ -37,6 +37,7 @@ return [
     'most_sold' => 'الأكثر مبيعا',
     'similar_products' => 'المنتجات ذات الصلة',
     'more_info' => 'المزيد من المعلومات',
+    'replay_wash' => 'إعادة الغسيل',
     'support_247' => 'دعم 24/7',
     'support_call' => 'الاتصال المباشر/الرسالة',
     'safe_payment' => 'الدفع الآمن',

@@ -245,7 +245,7 @@
 
 <div class="hero_slider">
     <div class="hero_slider-fullwidth">
-        <div class="hero_card">
+        <div class="hero_card pressure-wash-host" id="shaarcoPressureWashHero">
             <div class="owl-carousel hero_carousel {{ app()->getLocale() === 'ar' ? 'owl-rtl' : '' }} owl-loaded owl-drag">
                 <div class="owl-stage-outer">
                     <div class="owl-stage"
@@ -284,6 +284,13 @@
                     @endforeach
                 </div> -->
             </div>
+            {{-- High-pressure wash reveal: canvas is pointer-events:none so hero links/carousel stay clickable --}}
+            <div class="pressure-wash-layer" aria-hidden="true">
+                <canvas class="pressure-wash-canvas"></canvas>
+            </div>
+            <button type="button" class="pressure-wash-replay" data-no-ripple>
+                {{ __('shop.replay_wash') }}
+            </button>
         </div>
     </div>
 </div>
@@ -850,6 +857,8 @@ $(document).ready(function() {
         });
     });
 </script>
+
+<script src="{{ asset('stc_css/js/pressure-wash-sweep.js') }}?v={{ @filemtime(public_path('stc_css/js/pressure-wash-sweep.js')) ?: time() }}" defer></script>
 
 <!-- Footer -->
 
