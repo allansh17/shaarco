@@ -32,6 +32,7 @@
     <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/css/toastr.min.css">
     <!-- custome-css -->
     <link rel="stylesheet" href="{{ asset('stc_css/style.css') }}?v={{ @filemtime(public_path('stc_css/style.css')) ?: time() }}" />
+    <link rel="stylesheet" href="{{ asset('stc_css/water-effects.css') }}?v={{ @filemtime(public_path('stc_css/water-effects.css')) ?: time() }}" />
 
     <title>@yield('title', __('shop.home'))</title>
     @stack('head')
@@ -870,6 +871,8 @@
             });
         });
     </script>
+
+    <script src="{{ asset('stc_css/js/water-ripple.js') }}?v={{ @filemtime(public_path('stc_css/js/water-ripple.js')) ?: time() }}" defer></script>
 
 </body>
 
