@@ -115,21 +115,22 @@ Route::get('/searchproduct', [ProductController::class, 'searchproduct'])->name(
 
 // Route::get('user/login', [UserloginController::class, 'user_login'])->name('user_login');
 // Route::get('user/signup', [UserloginController::class, 'user_signup'])->name('user_signup');
-Route::get('forgot_password', [UserloginController::class, 'forgot_password'])->name('forgot_password');
-
-
-
+Route::middleware('auth.nocache')->group(function () {
+    Route::get('forgot_password', [UserloginController::class, 'forgot_password'])->name('forgot_password');
+});
 
 Route::get('broadcast_notification', [CronJobController::class, 'broadcast_notification']);
 
 // Route::get('/', [LoginController::class, 'showLoginForm'])->name('login');
-Route::get('admin/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::middleware('auth.nocache')->group(function () {
+    Route::get('admin/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::get('password/forget', [LoginController::class, 'showForgotForm'])->name('password.forget');
+    Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+});
 
 Route::post('admin/login', [LoginController::class, 'login']);
-Route::get('password/forget', [LoginController::class, 'showForgotForm'])->name('password.forget');
 //Route::post('password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
 Route::post('password/email', [ForgotPasswordController::class, 'submitForgetPasswordForm'])->name('password.email');
-Route::get('password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
 Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 
 Route::get('sendPushNotification', [DashboardController::class, 'sendPushNotification']);
@@ -580,16 +581,15 @@ Route::get('termscondition', [FrontendController::class, 'terms_condition'])->na
 Route::post('free_quotesave', [FrontendController::class, 'free_quotesave'])->name('free_quotesave');
 Route::post('contact_ussave', [FrontendController::class, 'contact_ussave'])->name('contact_ussave');
 
-Route::get('signup', [AuthController::class, 'sign_up'])->name('sign_up');
+Route::middleware('auth.nocache')->group(function () {
+    Route::get('signup', [AuthController::class, 'sign_up'])->name('sign_up');
+    Route::get('login', [AuthController::class, 'sign_in'])->name('sign_in');
+});
 Route::post('phone_unique', [AuthController::class, 'phone_unique'])->name('phone.unique');
 Route::post('sign_upData', [AuthController::class, 'sign_upData'])->name('sign_upData');
 Route::post('register_otppopup', [AuthController::class, 'register_otppopup'])->name('register_otppopup');
 Route::post('register_otpverify', [AuthController::class, 'register_otpverify'])->name('register_otpverify');
 
-
-
-
-Route::get('login', [AuthController::class, 'sign_in'])->name('sign_in');
 Route::post('log_inData', [AuthController::class, 'log_inData'])->name('log_inData');
 Route::post('log_inotp', [AuthController::class, 'log_inotp'])->name('log_inotp');
 Route::post('log_otpverify', [AuthController::class, 'log_otpverify'])->name('log_otpverify');

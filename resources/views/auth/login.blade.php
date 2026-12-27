@@ -24,8 +24,16 @@
           <h4 class="mb-2">Welcome to {{env('APP_NAME')}}! 👋</h4>
           <p class="mb-4">Please sign-in to your account </p>
 
+          @if(Session('success'))
+            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+          @endif
+          @if(Session('failed'))
+            <div class="alert alert-danger" role="alert">{{ session('failed') }}</div>
+          @endif
+
           <form id="formAuthentication" id="myForm" class="mb-3"  method="POST">
             @csrf
+
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
               <input id="email" type="text" placeholder="Email Address " class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" autocomplete="email" autofocus>
