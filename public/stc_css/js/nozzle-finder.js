@@ -1,6 +1,6 @@
 /**
  * ShaarCo High-Pressure Nozzle Finder — client-side engineering calculator.
- * Zero page reload; updates WhatsApp CTA + optional product match fetch.
+ * Zero page reload; updates WhatsApp CTA from live inputs.
  */
 (function () {
   'use strict';
@@ -20,7 +20,6 @@
   var cfg = window.ShaarcoNozzleFinder || {};
   var locale = cfg.locale === 'en' ? 'en' : 'ar';
   var storeWhatsapp = String(cfg.storeWhatsapp || '970592340012');
-  var productsUrl = String(cfg.productsUrl || '');
   var labels = cfg.labels || {};
   var angles = cfg.angles || {};
 
@@ -31,8 +30,6 @@
   var presetBtns = root.querySelectorAll('[data-nf-preset]');
   var angleBtns = root.querySelectorAll('[data-nf-angle]');
   var waBtn = root.querySelector('[data-nf="whatsapp"]');
-  var productGrid = document.getElementById('nfProductGrid');
-  var productEmpty = document.getElementById('nfProductEmpty');
 
   var state = {
     pressureUnit: 'bar',
@@ -41,10 +38,6 @@
     pressure: 200,
     flow: 15
   };
-
-  var fetchTimer = null;
-  var lastFetchKey = '';
-  var abortCtrl = null;
 
   function toNumber(value, fallback) {
     var n = parseFloat(value);
@@ -204,6 +197,38 @@
     );
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /** Wrap a technical/numeric token so RTL never reorders #040 or "270.7 Bar". */
+  function ltrSpan(text) {
+    return '<span class="nf-ltr" dir="ltr">' + escapeHtml(text) + '</span>';
+  }
+
+  /**
+   * Isolate digits / unit tokens inside a mixed AR+EN sentence
+   * (e.g. power hints) without flipping the surrounding Arabic.
+   */
+  function isolateTechInText(text) {
+    var source = String(text || '');
+    var re = /[≤>]?\s*\d+(?:\.\d+)?(?:\s*(?:kW|HP|V|Bar|PSI|GPM|L\/min|كيلوواط|فولت))?/gi;
+    var out = '';
+    var last = 0;
+    var match;
+    while ((match = re.exec(source)) !== null) {
+      out += escapeHtml(source.slice(last, match.index));
+      out += ltrSpan(match[0]);
+      last = match.index + match[0].length;
+    }
+    out += escapeHtml(source.slice(last));
+    return out;
+  }
+
   function setText(sel, text) {
     var el = root.querySelector(sel);
     if (el) {
@@ -238,14 +263,14 @@
     var badgeEl = el.querySelector('[data-nf-compare-badge]');
 
     if (titleEl) {
-      titleEl.textContent =
-        (kind === 'tighter' ? (labels.tighter || 'Tighter') : (labels.looser || 'Looser')) +
+      titleEl.innerHTML =
+        escapeHtml(kind === 'tighter' ? (labels.tighter || 'Tighter') : (labels.looser || 'Looser')) +
         ' · ' +
-        formatSizeLabel(size);
+        ltrSpan(formatSizeLabel(size));
     }
     if (subEl) {
-      subEl.textContent =
-        (labels.orifice || 'Orifice') + ' ' + formatNum(size, 1);
+      subEl.innerHTML =
+        escapeHtml(labels.orifice || 'Orifice') + ' ' + ltrSpan(formatNum(size, 1));
     }
     if (pressureEl) {
       pressureEl.textContent = formatPressurePair(psi);
@@ -308,15 +333,15 @@
     setHtml(
       '[data-nf-out="heroMeta"]',
       '<strong>' +
-        state.angle +
-        '°</strong> ' +
-        (angle.name || '') +
+        ltrSpan(state.angle + '°') +
+        '</strong> ' +
+        escapeHtml(angle.name || '') +
         ' · <strong>' +
-        calc.stampLabel +
+        ltrSpan(calc.stampLabel) +
         '</strong> · ' +
-        (labels.exact || 'Exact') +
+        escapeHtml(labels.exact || 'Exact') +
         ' ' +
-        formatNum(calc.rawSize, 2)
+        ltrSpan(formatNum(calc.rawSize, 2))
     );
 
     setText('[data-nf-out="orifice"]', calc.stampLabel + ' (' + formatNum(calc.recommended, 1) + ')');
@@ -336,11 +361,11 @@
 
     var hintEl = root.querySelector('[data-nf-out="powerHint"]');
     if (hintEl) {
-      if (calc.kw <= 3) {
-        hintEl.textContent = labels.powerSingle || '≤ 3 kW: 220V single-phase OK';
-      } else {
-        hintEl.textContent = labels.powerThree || '> 3 kW: 380V 3-phase recommended';
-      }
+      hintEl.innerHTML = isolateTechInText(
+        calc.kw <= 3
+          ? (labels.powerSingle || '≤ 3 kW: 220V single-phase OK')
+          : (labels.powerThree || '> 3 kW: 380V 3-phase recommended')
+      );
     }
 
     if (waBtn) {
@@ -350,132 +375,6 @@
         'https://wa.me/' + storeWhatsapp + '?text=' + encodeURIComponent(text)
       );
     }
-
-    scheduleProductFetch(calc.stamp, calc.industryCode);
-  }
-
-  function scheduleProductFetch(size, code) {
-    if (!productsUrl || !productGrid) {
-      return;
-    }
-    var key = size + '|' + code;
-    if (key === lastFetchKey) {
-      return;
-    }
-    clearTimeout(fetchTimer);
-    fetchTimer = setTimeout(function () {
-      fetchProducts(size, code, key);
-    }, 280);
-  }
-
-  function fetchProducts(size, code, key) {
-    if (abortCtrl && abortCtrl.abort) {
-      abortCtrl.abort();
-    }
-    abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-
-    productGrid.classList.add('nf-loading');
-
-    var url =
-      productsUrl +
-      (productsUrl.indexOf('?') === -1 ? '?' : '&') +
-      'size=' +
-      encodeURIComponent(size) +
-      '&code=' +
-      encodeURIComponent(code);
-
-    var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
-    if (abortCtrl) {
-      opts.signal = abortCtrl.signal;
-    }
-
-    fetch(url, opts)
-      .then(function (res) {
-        if (!res.ok) {
-          throw new Error('bad status');
-        }
-        return res.json();
-      })
-      .then(function (data) {
-        lastFetchKey = key;
-        renderProducts((data && data.items) || []);
-      })
-      .catch(function (err) {
-        if (err && err.name === 'AbortError') {
-          return;
-        }
-      })
-      .finally(function () {
-        productGrid.classList.remove('nf-loading');
-      });
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function renderProducts(items) {
-    if (!productGrid) {
-      return;
-    }
-    if (!items.length) {
-      productGrid.innerHTML = '';
-      if (productEmpty) {
-        productEmpty.hidden = false;
-      }
-      return;
-    }
-    if (productEmpty) {
-      productEmpty.hidden = true;
-    }
-
-    var html = '';
-    var i;
-    for (i = 0; i < items.length; i += 1) {
-      var item = items[i];
-      var img = item.image
-        ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy">'
-        : '<span class="nf-product-placeholder">' + escapeHtml(labels.noImage || 'No image') + '</span>';
-      var price =
-        item.price_display != null && item.price_display !== ''
-          ? '<div class="nf-product-price">' + escapeHtml(String(item.price_display)) + '</div>'
-          : '';
-      var code =
-        item.code != null && item.code !== ''
-          ? '<p class="nf-product-code">' + escapeHtml(String(item.code)) + '</p>'
-          : '';
-      var wa =
-        item.whatsapp_url
-          ? '<div class="nf-product-wa"><a class="btn-whatsapp" href="' +
-            escapeHtml(item.whatsapp_url) +
-            '" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>' +
-            escapeHtml(labels.whatsappAsk || 'WhatsApp') +
-            '</span></a></div>'
-          : '';
-
-      html +=
-        '<div class="nf-product-card">' +
-        '<a class="nf-product-link" href="' +
-        escapeHtml(item.url || '#') +
-        '">' +
-        '<div class="nf-product-img">' +
-        img +
-        '</div>' +
-        '<div class="nf-product-body">' +
-        '<h3 class="nf-product-name">' +
-        escapeHtml(item.name || '') +
-        '</h3>' +
-        code +
-        price +
-        '</div></a>' +
-        wa +
-        '</div>';
-    }
-    productGrid.innerHTML = html;
   }
 
   function setPressureUnit(unit) {

@@ -46,7 +46,7 @@
                     <div class="nf-input-row">
                         <input id="nfPressure" type="number" min="1" step="any" value="200" inputmode="decimal"
                                data-nf="pressure" aria-label="{{ __('shop.nozzle_finder_pressure') }}">
-                        <div class="nf-unit-toggle" role="group" aria-label="{{ __('shop.nozzle_finder_pressure_unit') }}">
+                        <div class="nf-unit-toggle nf-ltr" dir="ltr" role="group" aria-label="{{ __('shop.nozzle_finder_pressure_unit') }}">
                             <button type="button" class="is-active" data-nf-pressure-unit="bar">Bar</button>
                             <button type="button" data-nf-pressure-unit="psi">PSI</button>
                         </div>
@@ -58,7 +58,7 @@
                     <div class="nf-input-row">
                         <input id="nfFlow" type="number" min="0.1" step="any" value="15" inputmode="decimal"
                                data-nf="flow" aria-label="{{ __('shop.nozzle_finder_flow') }}">
-                        <div class="nf-unit-toggle" role="group" aria-label="{{ __('shop.nozzle_finder_flow_unit') }}">
+                        <div class="nf-unit-toggle nf-ltr" dir="ltr" role="group" aria-label="{{ __('shop.nozzle_finder_flow_unit') }}">
                             <button type="button" class="is-active" data-nf-flow-unit="lpm">L/min</button>
                             <button type="button" data-nf-flow-unit="gpm">GPM</button>
                         </div>
@@ -68,19 +68,19 @@
                 <h2 style="margin-top: 8px;">{{ __('shop.nozzle_finder_presets') }}</h2>
                 <div class="nf-presets" role="group" aria-label="{{ __('shop.nozzle_finder_presets') }}">
                     <button type="button" class="nf-preset" data-nf-preset data-bar="150" data-lpm="12">
-                        150 Bar · 12 L/min
+                        <span class="nf-ltr" dir="ltr">150 Bar · 12 L/min</span>
                         <small>{{ __('shop.nozzle_finder_preset_150') }}</small>
                     </button>
                     <button type="button" class="nf-preset is-active" data-nf-preset data-bar="200" data-lpm="15">
-                        200 Bar · 15 L/min
+                        <span class="nf-ltr" dir="ltr">200 Bar · 15 L/min</span>
                         <small>{{ __('shop.nozzle_finder_preset_200') }}</small>
                     </button>
                     <button type="button" class="nf-preset" data-nf-preset data-bar="250" data-lpm="15">
-                        250 Bar · 15 L/min
+                        <span class="nf-ltr" dir="ltr">250 Bar · 15 L/min</span>
                         <small>{{ __('shop.nozzle_finder_preset_250') }}</small>
                     </button>
                     <button type="button" class="nf-preset" data-nf-preset data-bar="500" data-lpm="15">
-                        500 Bar · 15 L/min
+                        <span class="nf-ltr" dir="ltr">500 Bar · 15 L/min</span>
                         <small>{{ __('shop.nozzle_finder_preset_500') }}</small>
                     </button>
                 </div>
@@ -89,31 +89,31 @@
                 <div class="nf-angles" role="group" aria-label="{{ __('shop.nozzle_finder_angle') }}">
                     <button type="button" class="nf-angle" data-nf-angle="0" data-angle="0">
                         <span class="nf-swatch" aria-hidden="true"></span>
-                        <span class="nf-angle-deg">0°</span>
+                        <span class="nf-angle-deg nf-ltr" dir="ltr">0°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_0_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_0_desc') }}</span>
                     </button>
                     <button type="button" class="nf-angle" data-nf-angle="15" data-angle="15">
                         <span class="nf-swatch" aria-hidden="true"></span>
-                        <span class="nf-angle-deg">15°</span>
+                        <span class="nf-angle-deg nf-ltr" dir="ltr">15°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_15_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_15_desc') }}</span>
                     </button>
                     <button type="button" class="nf-angle is-active" data-nf-angle="25" data-angle="25">
                         <span class="nf-swatch" aria-hidden="true"></span>
-                        <span class="nf-angle-deg">25°</span>
+                        <span class="nf-angle-deg nf-ltr" dir="ltr">25°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_25_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_25_desc') }}</span>
                     </button>
                     <button type="button" class="nf-angle" data-nf-angle="40" data-angle="40">
                         <span class="nf-swatch" aria-hidden="true"></span>
-                        <span class="nf-angle-deg">40°</span>
+                        <span class="nf-angle-deg nf-ltr" dir="ltr">40°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_40_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_40_desc') }}</span>
                     </button>
                     <button type="button" class="nf-angle" data-nf-angle="65" data-angle="65">
                         <span class="nf-swatch" aria-hidden="true"></span>
-                        <span class="nf-angle-deg">65°</span>
+                        <span class="nf-angle-deg nf-ltr" dir="ltr">65°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_65_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_65_desc') }}</span>
                     </button>
@@ -125,22 +125,22 @@
 
                 <div class="nf-hero-code">
                     <div class="nf-hero-label">{{ __('shop.nozzle_finder_recommended') }}</div>
-                    <div class="nf-hero-value" data-nf-out="industryCode">25045</div>
-                    <div class="nf-hero-meta" data-nf-out="heroMeta">25° · #045</div>
+                    <div class="nf-hero-value nf-ltr" dir="ltr" data-nf-out="industryCode">25045</div>
+                    <div class="nf-hero-meta" data-nf-out="heroMeta"><span class="nf-ltr" dir="ltr">25°</span> · <span class="nf-ltr" dir="ltr">#045</span></div>
                 </div>
 
                 <div class="nf-stat-grid">
                     <div class="nf-stat">
                         <div class="nf-stat-label">{{ __('shop.nozzle_finder_orifice') }}</div>
-                        <div class="nf-stat-value" data-nf-out="orifice">#045</div>
+                        <div class="nf-stat-value nf-ltr" dir="ltr" data-nf-out="orifice">#045</div>
                     </div>
                     <div class="nf-stat">
                         <div class="nf-stat-label">{{ __('shop.nozzle_finder_exact') }}</div>
-                        <div class="nf-stat-value" data-nf-out="exact">—</div>
+                        <div class="nf-stat-value nf-ltr" dir="ltr" data-nf-out="exact">—</div>
                     </div>
                     <div class="nf-stat" style="grid-column: 1 / -1;">
                         <div class="nf-stat-label">{{ __('shop.nozzle_finder_converted') }}</div>
-                        <div class="nf-stat-value" data-nf-out="converted">—</div>
+                        <div class="nf-stat-value nf-ltr" dir="ltr" data-nf-out="converted">—</div>
                     </div>
                 </div>
 
@@ -151,7 +151,7 @@
                             <div class="nf-compare-sub" data-nf-compare-sub></div>
                             <span class="nf-badge-warn" data-nf-compare-badge hidden>{{ __('shop.nozzle_finder_over_pressure') }}</span>
                         </div>
-                        <div class="nf-compare-pressure" data-nf-compare-pressure>—</div>
+                        <div class="nf-compare-pressure nf-ltr" dir="ltr" data-nf-compare-pressure>—</div>
                     </div>
                     <div class="nf-compare-row is-looser" data-nf-compare="looser">
                         <div>
@@ -159,13 +159,13 @@
                             <div class="nf-compare-sub" data-nf-compare-sub></div>
                             <span class="nf-badge-warn" data-nf-compare-badge hidden></span>
                         </div>
-                        <div class="nf-compare-pressure" data-nf-compare-pressure>—</div>
+                        <div class="nf-compare-pressure nf-ltr" dir="ltr" data-nf-compare-pressure>—</div>
                     </div>
                 </div>
 
                 <div class="nf-power">
                     <div class="nf-stat-label">{{ __('shop.nozzle_finder_power') }}</div>
-                    <div class="nf-power-value" data-nf-out="power">—</div>
+                    <div class="nf-power-value nf-ltr" dir="ltr" data-nf-out="power">—</div>
                     <div class="nf-power-hint" data-nf-out="powerHint"></div>
                 </div>
 
@@ -179,68 +179,6 @@
                 </a>
             </div>
         </div>
-
-        <section class="nf-products" aria-labelledby="nfProductsHeading">
-            <h2 id="nfProductsHeading">{{ __('shop.nozzle_finder_products') }}</h2>
-            <p class="nf-products-lead">{{ __('shop.nozzle_finder_products_lead') }}</p>
-
-            <div id="nfProductEmpty" class="nf-empty-products" @if(!empty($products) && count($products)) hidden @endif>
-                {{ __('shop.nozzle_finder_products_empty') }}
-            </div>
-
-            <div class="nf-product-grid" id="nfProductGrid">
-                @foreach ($products ?? [] as $product)
-                    @php
-                        $p = is_array($product) ? $product : [
-                            'id' => $product->id,
-                            'name' => $product->name,
-                            'code' => $product->code,
-                            'image' => !empty($product->product_image)
-                                ? asset('uploads/product/product_image/' . $product->product_image)
-                                : null,
-                            'price_display' => null,
-                            'url' => route('productdetails', $product->id),
-                            'whatsapp_url' => null,
-                        ];
-                    @endphp
-                    <div class="nf-product-card">
-                        <a class="nf-product-link" href="{{ $p['url'] }}">
-                            <div class="nf-product-img">
-                                @if (!empty($p['image']))
-                                    <img src="{{ $p['image'] }}" alt="" loading="lazy">
-                                @else
-                                    <span class="nf-product-placeholder">{{ __('shop.nozzle_finder_no_image') }}</span>
-                                @endif
-                            </div>
-                            <div class="nf-product-body">
-                                <h3 class="nf-product-name">{{ $p['name'] }}</h3>
-                                @if (!empty($p['code']))
-                                    <p class="nf-product-code">{{ $p['code'] }}</p>
-                                @endif
-                                @if ($p['price_display'] !== null && $p['price_display'] !== '')
-                                    <div class="nf-product-price">{{ $p['price_display'] }}</div>
-                                @endif
-                            </div>
-                        </a>
-                        @if (!empty($p['whatsapp_url']))
-                            <div class="nf-product-wa">
-                                <a class="btn-whatsapp" href="{{ $p['whatsapp_url'] }}" target="_blank" rel="noopener">
-                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                                    <span>{{ __('shop.whatsapp_ask') }}</span>
-                                </a>
-                            </div>
-                        @else
-                            <div class="nf-product-wa">
-                                @include('stc_products.partials.whatsapp-product', [
-                                    'name' => $p['name'],
-                                    'url' => $p['url'],
-                                ])
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </section>
     </div>
 </div>
 @endsection
@@ -250,7 +188,6 @@
     window.ShaarcoNozzleFinder = {
         locale: @json($siteLocale),
         storeWhatsapp: @json($storeWhatsapp),
-        productsUrl: @json(route('nozzle.finder.products')),
         labels: {
             tighter: @json(__('shop.nozzle_finder_tighter')),
             looser: @json(__('shop.nozzle_finder_looser')),
@@ -258,9 +195,7 @@
             exact: @json(__('shop.nozzle_finder_exact')),
             overPressure: @json(__('shop.nozzle_finder_over_pressure')),
             powerSingle: @json(__('shop.nozzle_finder_power_single')),
-            powerThree: @json(__('shop.nozzle_finder_power_three')),
-            whatsappAsk: @json(__('shop.whatsapp_ask')),
-            noImage: @json(__('shop.nozzle_finder_no_image'))
+            powerThree: @json(__('shop.nozzle_finder_power_three'))
         },
         angles: {
             "0": {

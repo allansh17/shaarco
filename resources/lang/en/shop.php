@@ -263,7 +263,7 @@ return [
     // High-Pressure Nozzle Finder
     'nozzle_finder_nav' => 'Nozzle Finder',
     'nozzle_finder_title' => 'High-Pressure Nozzle Finder & Calculator',
-    'nozzle_finder_lead' => 'Enter your pump pressure and flow to get the exact industry nozzle size, spray angle code, motor power estimate, and matching ShaarCo products — instantly on your phone.',
+    'nozzle_finder_lead' => 'Enter your pump pressure and flow to get the exact industry nozzle size, spray angle code, and motor power estimate — instantly on your phone.',
     'nozzle_finder_inputs' => 'Pump specs',
     'nozzle_finder_pressure' => 'Working pressure',
     'nozzle_finder_pressure_unit' => 'Pressure unit',
@@ -302,8 +302,4 @@ return [
     'nozzle_finder_power_single' => '≤ 3 kW: 220V single-phase OK',
     'nozzle_finder_power_three' => '> 3 kW: 380V 3-phase recommended',
     'nozzle_finder_order_whatsapp' => 'Order this nozzle on WhatsApp',
-    'nozzle_finder_products' => 'Matching ShaarCo products',
-    'nozzle_finder_products_lead' => 'Catalog items that match this orifice size — or related nozzles and pressure-washer parts.',
-    'nozzle_finder_products_empty' => 'No matching products found yet. Order via WhatsApp and our team will help you pick the right tip.',
-    'nozzle_finder_no_image' => 'No image',
 ];

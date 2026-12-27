@@ -263,7 +263,7 @@ return [
     // High-Pressure Nozzle Finder
     'nozzle_finder_nav' => 'حاسبة الفونيات',
     'nozzle_finder_title' => 'حاسبة ومحدّد فونيات الضغط العالي',
-    'nozzle_finder_lead' => 'أدخل ضغط المضخة ومعدل التدفق لتحصل فوراً على مقاس الفونية الصناعي، كود زاوية الرش، تقدير قدرة المحرك، والمنتجات المطابقة من شعاركو — مباشرة من هاتفك.',
+    'nozzle_finder_lead' => 'أدخل ضغط المضخة ومعدل التدفق لتحصل فوراً على مقاس الفونية الصناعي، كود زاوية الرش، وتقدير قدرة المحرك — مباشرة من هاتفك.',
     'nozzle_finder_inputs' => 'مواصفات المضخة',
     'nozzle_finder_pressure' => 'ضغط العمل',
     'nozzle_finder_pressure_unit' => 'وحدة الضغط',
@@ -302,8 +302,4 @@ return [
     'nozzle_finder_power_single' => '≤ 3 كيلوواط: 220 فولت أحادي الطور مناسب',
     'nozzle_finder_power_three' => '> 3 كيلوواط: يُفضّل 380 فولت ثلاثي الطور',
     'nozzle_finder_order_whatsapp' => 'اطلب هذه الفونية عبر واتساب',
-    'nozzle_finder_products' => 'منتجات شعاركو المطابقة',
-    'nozzle_finder_products_lead' => 'منتجات الكتالوج المطابقة لمقاس الفتحة — أو فونيات وقطع غسيل الضغط ذات الصلة.',
-    'nozzle_finder_products_empty' => 'لا توجد منتجات مطابقة بعد. اطلب عبر واتساب وسنساعدك في اختيار الرأس المناسب.',
-    'nozzle_finder_no_image' => 'بدون صورة',
 ];

@@ -23,11 +23,9 @@ class NozzleFinderTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('products');
         Schema::dropIfExists('brands');
         Schema::dropIfExists('category');
         Schema::dropIfExists('setting_company');
-        Schema::dropIfExists('customers');
 
         parent::tearDown();
     }
@@ -63,6 +61,26 @@ class NozzleFinderTest extends TestCase
         $response->assertSee('wa.me/970592340012', false);
     }
 
+    public function test_page_does_not_render_matching_products_section()
+    {
+        $response = $this->withSession(['locale' => 'en'])->get('/nozzle-finder');
+
+        $response->assertOk();
+        $response->assertDontSee('Matching ShaarCo products', false);
+        $response->assertDontSee('nfProductGrid', false);
+        $response->assertDontSee('nfProductsHeading', false);
+        $response->assertDontSee('nf-products', false);
+        $response->assertDontSee('productsUrl', false);
+        $response->assertDontSee('nozzle.finder.products', false);
+    }
+
+    public function test_products_endpoint_is_removed()
+    {
+        $response = $this->get('/nozzle-finder/products');
+
+        $response->assertNotFound();
+    }
+
     public function test_storefront_navigation_and_footer_include_nozzle_finder_link()
     {
         $header = file_get_contents(resource_path('views/layouts/stc_product/header.blade.php'));
@@ -85,6 +103,10 @@ class NozzleFinderTest extends TestCase
         $this->assertSame('اطلب هذه الفونية عبر واتساب', $ar['nozzle_finder_order_whatsapp']);
         $this->assertArrayHasKey('nozzle_finder_angle_25_name', $en);
         $this->assertArrayHasKey('nozzle_finder_angle_25_name', $ar);
+        $this->assertArrayNotHasKey('nozzle_finder_products', $en);
+        $this->assertArrayNotHasKey('nozzle_finder_products', $ar);
+        $this->assertArrayNotHasKey('nozzle_finder_no_image', $en);
+        $this->assertArrayNotHasKey('nozzle_finder_no_image', $ar);
     }
 
     public function test_nozzle_finder_assets_exist_and_support_rtl()
@@ -97,103 +119,76 @@ class NozzleFinderTest extends TestCase
 
         $this->assertStringContainsString('html[dir="rtl"]', $css);
         $this->assertStringContainsString('IBM Plex Sans Arabic', $css);
+        $this->assertStringContainsString('.nf-ltr', $css);
+        $this->assertStringContainsString('unicode-bidi: isolate', $css);
+        $this->assertStringContainsString('direction: ltr', $css);
+        $this->assertStringNotContainsString('.nf-products', $css);
+        $this->assertStringNotContainsString('.nf-product-card', $css);
         $this->assertStringContainsString('Math.sqrt(4000 / psi)', $js);
         $this->assertStringContainsString('4000 * Math.pow(gpm / stdSize, 2)', $js);
         $this->assertStringContainsString('(bar * lpm) / 510', $js);
         $this->assertStringContainsString('wa.me/', $js);
         $this->assertStringContainsString('970592340012', $js);
+        $this->assertStringContainsString('function ltrSpan', $js);
+        $this->assertStringContainsString('nf-ltr', $js);
+        $this->assertStringContainsString('dir="ltr"', $js);
+        $this->assertStringNotContainsString('productsUrl', $js);
+        $this->assertStringNotContainsString('fetchProducts', $js);
+        $this->assertStringNotContainsString('nfProductGrid', $js);
     }
 
-    public function test_named_routes_are_registered()
+    public function test_page_isolates_numeric_readouts_for_rtl_bidi()
+    {
+        $response = $this->withSession(['locale' => 'ar'])->get('/nozzle-finder');
+
+        $response->assertOk();
+        $response->assertSee('class="nf-ltr"', false);
+        $response->assertSee('dir="ltr"', false);
+        $response->assertSee('nf-hero-value nf-ltr" dir="ltr"', false);
+        $response->assertSee('nf-stat-value nf-ltr" dir="ltr" data-nf-out="orifice"', false);
+        $response->assertSee('nf-compare-pressure nf-ltr" dir="ltr"', false);
+        $response->assertSee('nf-power-value nf-ltr" dir="ltr"', false);
+        $response->assertSee('nf-angle-deg nf-ltr" dir="ltr"', false);
+        $response->assertSee('<span class="nf-ltr" dir="ltr">200 Bar · 15 L/min</span>', false);
+        $response->assertSee('<span class="nf-ltr" dir="ltr">#045</span>', false);
+
+        $css = file_get_contents(public_path('stc_css/nozzle-finder.css'));
+        $this->assertMatchesRegularExpression(
+            '/\.nf-ltr\s*\{[^}]*direction:\s*ltr;[^}]*unicode-bidi:\s*isolate;/s',
+            $css
+        );
+    }
+
+    public function test_named_route_is_registered_without_products_endpoint()
     {
         $this->assertSame('https://shaar.ps/nozzle-finder', route('nozzle.finder'));
-        $this->assertSame('https://shaar.ps/nozzle-finder/products', route('nozzle.finder.products'));
+
+        $routes = collect(\Illuminate\Support\Facades\Route::getRoutes())->map(function ($route) {
+            return $route->getName();
+        })->filter()->all();
+
+        $this->assertContains('nozzle.finder', $routes);
+        $this->assertNotContains('nozzle.finder.products', $routes);
     }
 
-    public function test_products_endpoint_returns_json_and_prefers_exact_size_match()
+    public function test_controller_has_no_product_matching_dead_code()
     {
-        $this->seedNozzleProducts();
+        $controller = file_get_contents(app_path('Http/Controllers/frontend/NozzleFinderController.php'));
 
-        $response = $this->getJson('/nozzle-finder/products?size=045&code=25045');
-
-        $response->assertOk();
-        $response->assertJsonPath('size', '045');
-        $response->assertJsonPath('code', '25045');
-
-        $items = $response->json('items');
-        $this->assertNotEmpty($items);
-        $this->assertSame('NZ-25045', $items[0]['code']);
-        $this->assertSame('Green Nozzle 25045', $items[0]['name']);
-        $this->assertSame('85', $items[0]['price_display']);
-        $this->assertStringContainsString('wa.me/970592340012', $items[0]['whatsapp_url']);
-        $this->assertStringEndsWith('/productdetails/10', $items[0]['url']);
-    }
-
-    public function test_products_endpoint_falls_back_to_keyword_matches()
-    {
-        $this->seedNozzleProducts();
-
-        $response = $this->getJson('/nozzle-finder/products?size=999&code=99999');
-
-        $response->assertOk();
-        $items = $response->json('items');
-        $codes = collect($items)->pluck('code')->all();
-
-        $this->assertContains('PW-100', $codes);
-        $this->assertContains('فونية-عمومي', $codes);
-        $this->assertNotContains('HIDDEN-NOZ', $codes);
-        $this->assertNotContains('HAMMER-1', $codes);
-    }
-
-    public function test_products_endpoint_respects_loyal_pricing_tier()
-    {
-        $this->seedNozzleProducts();
-        $this->seedCustomer('loyal');
-
-        $customer = \App\Models\Customer::find(1);
-        $response = $this->actingAs($customer, 'local')
-            ->getJson('/nozzle-finder/products?size=045&code=25045');
-
-        $response->assertOk();
-        $item = collect($response->json('items'))->firstWhere('code', 'NZ-25045');
-        $this->assertNotNull($item);
-        $this->assertSame('75', $item['price_display']);
-    }
-
-    public function test_products_endpoint_respects_wholesaler_pricing_tier()
-    {
-        $this->seedNozzleProducts();
-        $this->seedCustomer('wholesaler');
-
-        $customer = \App\Models\Customer::find(1);
-        $response = $this->actingAs($customer, 'local')
-            ->getJson('/nozzle-finder/products?size=045&code=25045');
-
-        $response->assertOk();
-        $item = collect($response->json('items'))->firstWhere('code', 'NZ-25045');
-        $this->assertNotNull($item);
-        $this->assertSame('65', $item['price_display']);
-    }
-
-    public function test_page_renders_matching_products_section()
-    {
-        $this->seedNozzleProducts();
-
-        $response = $this->withSession(['locale' => 'en'])->get('/nozzle-finder');
-
-        $response->assertOk();
-        $response->assertSee('Matching ShaarCo products', false);
-        $response->assertSee('Green Nozzle 25045', false);
-        $response->assertSee('nfProductGrid', false);
+        $this->assertStringContainsString('function index', $controller);
+        $this->assertStringNotContainsString('function products', $controller);
+        $this->assertStringNotContainsString('matchProducts', $controller);
+        $this->assertStringNotContainsString('MATCH_KEYWORDS', $controller);
+        $this->assertStringNotContainsString('resolveStorefrontPrice', $controller);
+        $this->assertStringContainsString('STORE_WHATSAPP', $controller);
+        $this->assertStringContainsString('970592340012', $controller);
     }
 
     protected function createSchema(): void
     {
-        Schema::dropIfExists('products');
         Schema::dropIfExists('brands');
         Schema::dropIfExists('category');
         Schema::dropIfExists('setting_company');
-        Schema::dropIfExists('customers');
 
         Schema::create('brands', function (Blueprint $table) {
             $table->increments('id');
@@ -226,34 +221,6 @@ class NozzleFinderTest extends TestCase
             $table->string('linkedin')->nullable();
             $table->timestamps();
         });
-
-        Schema::create('products', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('name')->nullable();
-            $table->string('code')->nullable();
-            $table->string('status')->default('1');
-            $table->string('stock_status')->default('1');
-            $table->string('product_image')->nullable();
-            $table->decimal('normal_price', 10, 2)->nullable();
-            $table->decimal('loyal_price', 10, 2)->nullable();
-            $table->decimal('wholesaler_price', 10, 2)->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('customers', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('first_name')->nullable();
-            $table->string('last_name')->nullable();
-            $table->string('email')->nullable();
-            $table->string('phone')->nullable();
-            $table->string('password')->nullable();
-            $table->string('user_type')->nullable();
-            $table->string('status')->nullable();
-            $table->rememberToken();
-            $table->timestamps();
-            $table->softDeletes();
-        });
     }
 
     protected function seedBaseData(): void
@@ -279,94 +246,6 @@ class NozzleFinderTest extends TestCase
             'name' => 'Test Brand',
             'status' => '2',
             'image' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-    }
-
-    protected function seedNozzleProducts(): void
-    {
-        $now = Carbon::parse('2026-12-27 12:00:00');
-
-        $rows = [
-            [
-                'id' => 10,
-                'name' => 'Green Nozzle 25045',
-                'code' => 'NZ-25045',
-                'status' => '1',
-                'stock_status' => '1',
-                'product_image' => 'noz.png',
-                'normal_price' => 85,
-                'loyal_price' => 75,
-                'wholesaler_price' => 65,
-            ],
-            [
-                'id' => 11,
-                'name' => 'Pressure Washer Gun',
-                'code' => 'PW-100',
-                'status' => '1',
-                'stock_status' => '1',
-                'product_image' => null,
-                'normal_price' => 120,
-                'loyal_price' => 110,
-                'wholesaler_price' => 95,
-            ],
-            [
-                'id' => 12,
-                'name' => 'فونية غسيل عامة',
-                'code' => 'فونية-عمومي',
-                'status' => '1',
-                'stock_status' => '1',
-                'product_image' => null,
-                'normal_price' => 40,
-                'loyal_price' => 35,
-                'wholesaler_price' => 30,
-            ],
-            [
-                'id' => 13,
-                'name' => 'Hidden Nozzle',
-                'code' => 'HIDDEN-NOZ',
-                'status' => '2',
-                'stock_status' => '1',
-                'product_image' => null,
-                'normal_price' => 10,
-                'loyal_price' => 9,
-                'wholesaler_price' => 8,
-            ],
-            [
-                'id' => 14,
-                'name' => 'Hammer Tool',
-                'code' => 'HAMMER-1',
-                'status' => '1',
-                'stock_status' => '1',
-                'product_image' => null,
-                'normal_price' => 50,
-                'loyal_price' => 45,
-                'wholesaler_price' => 40,
-            ],
-        ];
-
-        foreach ($rows as $row) {
-            $row['created_at'] = $now;
-            $row['updated_at'] = $now;
-            $row['deleted_at'] = null;
-            DB::table('products')->insert($row);
-        }
-    }
-
-    protected function seedCustomer(string $userType): void
-    {
-        $now = Carbon::parse('2026-12-27 12:00:00');
-
-        DB::table('customers')->insert([
-            'id' => 1,
-            'first_name' => 'Test',
-            'last_name' => 'User',
-            'email' => 'test@example.com',
-            'phone' => '0599123456',
-            'password' => bcrypt('secret12'),
-            'user_type' => $userType,
-            'status' => '1',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
