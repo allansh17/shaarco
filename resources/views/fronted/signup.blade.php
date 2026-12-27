@@ -35,8 +35,15 @@
             <div class="form-area">
                 <div class="form-inner">
                     <h3>{{ __('shop.signup') }}</h3>
+                    @if(Session('success'))
+                        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+                    @endif
+                    @if(Session('failed'))
+                        <div class="alert alert-danger" role="alert">{{ session('failed') }}</div>
+                    @endif
                     <form method="POST" action="{{route('sign_upData')}}">
                         @csrf
+
                         <div class="form-group">
                             <input type="text" name="first_name" class="form-control" value="{{ old('first_name') }}"
                                 placeholder="{{ __('shop.full_name') }}">

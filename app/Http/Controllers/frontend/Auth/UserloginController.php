@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Validator;
 
 use App\Models\MasterPage;
 use App\Models\Banner;
+use App\Models\Brands;
+use App\Models\Category;
 use App\Models\Customer;
 
 
@@ -15,7 +17,6 @@ use PhpParser\Node\Expr\Cast\Object_;
 use Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Cart;
-
 
 
 
@@ -33,6 +34,9 @@ class UserloginController extends Controller
    // }
    public function forgot_password()
    {
-      return view('fronted.forgot_password');
+      $categorys = Category::all();
+      $brands = Brands::all();
+
+      return view('fronted.forgot_password', compact('categorys', 'brands'));
    }
 }

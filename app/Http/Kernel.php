@@ -69,5 +69,6 @@ class Kernel extends HttpKernel
         'auth.user' => \App\Http\Middleware\AuthenticateUser::class,
         'auth.dealer' => \App\Http\Middleware\AuthenticateDealer::class,
         'staff.orders' => \App\Http\Middleware\EnsureStaffOrderAccess::class,
+        'auth.nocache' => \App\Http\Middleware\PreventAuthPageCaching::class,
     ];
 }

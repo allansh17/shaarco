@@ -35,12 +35,13 @@
                 <div class="form-inner">
                     <h3>{{ __('shop.login') }}</h3>
                     @if(Session('success'))
-                        <span style="color:green;">{{ session('success') }}</span>
+                        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
                     @endif
                     @if(Session('failed'))
-                        <span style="color:red;">{{ session('failed') }}</span>
+                        <div class="alert alert-danger" role="alert">{{ session('failed') }}</div>
                     @endif
                     <form method="post" action="{{ route('log_inData') }}">
+
                         @csrf
                         <div class="form-group email">
                             <input type="text" id="email" class="form-control" name="email"

@@ -39,7 +39,14 @@
                 <div class="form-inner">
                     <h3 class="mb-0">{{ __('shop.forgot_password_title') }}</h3>
                     <p class="mb-5 text-center">{{ __('shop.forgot_password_hint') }}</p>
+                    @if(Session('success'))
+                        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+                    @endif
+                    @if(Session('failed'))
+                        <div class="alert alert-danger" role="alert">{{ session('failed') }}</div>
+                    @endif
                     <form>
+
 
                         <div class="form-group">
                             <input type="text" class="form-control" placeholder="{{ __('shop.your_email') }}">
