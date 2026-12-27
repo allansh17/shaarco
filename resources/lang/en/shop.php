@@ -38,6 +38,7 @@ return [
     'similar_products' => 'Similar Products',
     'more_info' => 'More information',
     'replay_wash' => 'Replay wash',
+    'exit_wash' => 'Exit wash',
     'support_247' => '24/7 Support',
     'support_call' => 'Call Directly/WhatsApp',
     'safe_payment' => 'Safe Payment',

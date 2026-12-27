@@ -288,7 +288,11 @@
             <div class="pressure-wash-layer" aria-hidden="true">
                 <canvas class="pressure-wash-canvas"></canvas>
             </div>
-            <button type="button" class="pressure-wash-replay" data-no-ripple>
+            <button type="button"
+                class="pressure-wash-replay"
+                data-no-ripple
+                data-label-replay="{{ __('shop.replay_wash') }}"
+                data-label-exit="{{ __('shop.exit_wash') }}">
                 {{ __('shop.replay_wash') }}
             </button>
         </div>
