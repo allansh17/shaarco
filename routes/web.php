@@ -100,7 +100,6 @@ Route::get('/about-us', [HomeController::class, 'aboutus'])->name('about-us');
 Route::get('/contact_us', [HomeController::class, 'contactus'])->name('contact_us');
 Route::get('/privacy-policy', [HomeController::class, 'privacyPolicy'])->name('privacy-policy');
 Route::get('/nozzle-finder', [NozzleFinderController::class, 'index'])->name('nozzle.finder');
-Route::get('/nozzle-finder/products', [NozzleFinderController::class, 'products'])->name('nozzle.finder.products');
 Route::get('/account-deletion', [AccountDeletionController::class, 'show'])->name('account-deletion');
 Route::post('/account-deletion', [AccountDeletionController::class, 'submit'])->middleware('throttle:3,60')->name('account-deletion.submit');
 

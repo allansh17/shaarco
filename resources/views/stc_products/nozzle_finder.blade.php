@@ -179,68 +179,6 @@
                 </a>
             </div>
         </div>
-
-        <section class="nf-products" aria-labelledby="nfProductsHeading">
-            <h2 id="nfProductsHeading">{{ __('shop.nozzle_finder_products') }}</h2>
-            <p class="nf-products-lead">{{ __('shop.nozzle_finder_products_lead') }}</p>
-
-            <div id="nfProductEmpty" class="nf-empty-products" @if(!empty($products) && count($products)) hidden @endif>
-                {{ __('shop.nozzle_finder_products_empty') }}
-            </div>
-
-            <div class="nf-product-grid" id="nfProductGrid">
-                @foreach ($products ?? [] as $product)
-                    @php
-                        $p = is_array($product) ? $product : [
-                            'id' => $product->id,
-                            'name' => $product->name,
-                            'code' => $product->code,
-                            'image' => !empty($product->product_image)
-                                ? asset('uploads/product/product_image/' . $product->product_image)
-                                : null,
-                            'price_display' => null,
-                            'url' => route('productdetails', $product->id),
-                            'whatsapp_url' => null,
-                        ];
-                    @endphp
-                    <div class="nf-product-card">
-                        <a class="nf-product-link" href="{{ $p['url'] }}">
-                            <div class="nf-product-img">
-                                @if (!empty($p['image']))
-                                    <img src="{{ $p['image'] }}" alt="" loading="lazy">
-                                @else
-                                    <span class="nf-product-placeholder">{{ __('shop.nozzle_finder_no_image') }}</span>
-                                @endif
-                            </div>
-                            <div class="nf-product-body">
-                                <h3 class="nf-product-name">{{ $p['name'] }}</h3>
-                                @if (!empty($p['code']))
-                                    <p class="nf-product-code">{{ $p['code'] }}</p>
-                                @endif
-                                @if ($p['price_display'] !== null && $p['price_display'] !== '')
-                                    <div class="nf-product-price">{{ $p['price_display'] }}</div>
-                                @endif
-                            </div>
-                        </a>
-                        @if (!empty($p['whatsapp_url']))
-                            <div class="nf-product-wa">
-                                <a class="btn-whatsapp" href="{{ $p['whatsapp_url'] }}" target="_blank" rel="noopener">
-                                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                                    <span>{{ __('shop.whatsapp_ask') }}</span>
-                                </a>
-                            </div>
-                        @else
-                            <div class="nf-product-wa">
-                                @include('stc_products.partials.whatsapp-product', [
-                                    'name' => $p['name'],
-                                    'url' => $p['url'],
-                                ])
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </section>
     </div>
 </div>
 @endsection
@@ -250,7 +188,6 @@
     window.ShaarcoNozzleFinder = {
         locale: @json($siteLocale),
         storeWhatsapp: @json($storeWhatsapp),
-        productsUrl: @json(route('nozzle.finder.products')),
         labels: {
             tighter: @json(__('shop.nozzle_finder_tighter')),
             looser: @json(__('shop.nozzle_finder_looser')),
@@ -258,9 +195,7 @@
             exact: @json(__('shop.nozzle_finder_exact')),
             overPressure: @json(__('shop.nozzle_finder_over_pressure')),
             powerSingle: @json(__('shop.nozzle_finder_power_single')),
-            powerThree: @json(__('shop.nozzle_finder_power_three')),
-            whatsappAsk: @json(__('shop.whatsapp_ask')),
-            noImage: @json(__('shop.nozzle_finder_no_image'))
+            powerThree: @json(__('shop.nozzle_finder_power_three'))
         },
         angles: {
             "0": {
