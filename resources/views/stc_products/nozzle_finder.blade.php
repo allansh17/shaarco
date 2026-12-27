@@ -37,6 +37,19 @@
         <h1 class="nf-heading">{{ __('shop.nozzle_finder_title') }}</h1>
         <p class="nf-lead">{{ __('shop.nozzle_finder_lead') }}</p>
 
+        {{-- Compact live answer strip: shown at top on phones only --}}
+        <div class="nf-mobile-live" id="nfMobileLive" aria-live="polite">
+            <div class="nf-mobile-live-main">
+                <div class="nf-mobile-live-code nf-ltr" dir="ltr" data-nf-out="industryCode">25045</div>
+                <div class="nf-mobile-live-meta">
+                    <span class="nf-ltr" dir="ltr" data-nf-out="stamp">#045</span>
+                    <span class="nf-mobile-live-sep" aria-hidden="true">·</span>
+                    <span class="nf-ltr" dir="ltr" data-nf-out="powerShort">—</span>
+                </div>
+            </div>
+            <div class="nf-mobile-live-label">{{ __('shop.nozzle_finder_recommended') }}</div>
+        </div>
+
         <div class="nf-grid">
             <div class="nf-panel" id="nfCalculator">
                 <h2>{{ __('shop.nozzle_finder_inputs') }}</h2>
@@ -87,41 +100,42 @@
 
                 <h2>{{ __('shop.nozzle_finder_angle') }}</h2>
                 <div class="nf-angles" role="group" aria-label="{{ __('shop.nozzle_finder_angle') }}">
-                    <button type="button" class="nf-angle" data-nf-angle="0" data-angle="0">
+                    <button type="button" class="nf-angle" data-nf-angle="0" data-angle="0" data-nf-angle-desc="{{ __('shop.nozzle_finder_angle_0_desc') }}">
                         <span class="nf-swatch" aria-hidden="true"></span>
                         <span class="nf-angle-deg nf-ltr" dir="ltr">0°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_0_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_0_desc') }}</span>
                     </button>
-                    <button type="button" class="nf-angle" data-nf-angle="15" data-angle="15">
+                    <button type="button" class="nf-angle" data-nf-angle="15" data-angle="15" data-nf-angle-desc="{{ __('shop.nozzle_finder_angle_15_desc') }}">
                         <span class="nf-swatch" aria-hidden="true"></span>
                         <span class="nf-angle-deg nf-ltr" dir="ltr">15°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_15_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_15_desc') }}</span>
                     </button>
-                    <button type="button" class="nf-angle is-active" data-nf-angle="25" data-angle="25">
+                    <button type="button" class="nf-angle is-active" data-nf-angle="25" data-angle="25" data-nf-angle-desc="{{ __('shop.nozzle_finder_angle_25_desc') }}">
                         <span class="nf-swatch" aria-hidden="true"></span>
                         <span class="nf-angle-deg nf-ltr" dir="ltr">25°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_25_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_25_desc') }}</span>
                     </button>
-                    <button type="button" class="nf-angle" data-nf-angle="40" data-angle="40">
+                    <button type="button" class="nf-angle" data-nf-angle="40" data-angle="40" data-nf-angle-desc="{{ __('shop.nozzle_finder_angle_40_desc') }}">
                         <span class="nf-swatch" aria-hidden="true"></span>
                         <span class="nf-angle-deg nf-ltr" dir="ltr">40°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_40_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_40_desc') }}</span>
                     </button>
-                    <button type="button" class="nf-angle" data-nf-angle="65" data-angle="65">
+                    <button type="button" class="nf-angle" data-nf-angle="65" data-angle="65" data-nf-angle-desc="{{ __('shop.nozzle_finder_angle_65_desc') }}">
                         <span class="nf-swatch" aria-hidden="true"></span>
                         <span class="nf-angle-deg nf-ltr" dir="ltr">65°</span>
                         <span class="nf-angle-name">{{ __('shop.nozzle_finder_angle_65_name') }}</span>
                         <span class="nf-angle-desc">{{ __('shop.nozzle_finder_angle_65_desc') }}</span>
                     </button>
                 </div>
+                <p class="nf-angle-caption" data-nf-out="angleCaption" id="nfAngleCaption">{{ __('shop.nozzle_finder_angle_25_desc') }}</p>
             </div>
 
             <div class="nf-panel nf-result" id="nfResults">
-                <h2>{{ __('shop.nozzle_finder_result') }}</h2>
+                <h2 class="nf-result-heading">{{ __('shop.nozzle_finder_result') }}</h2>
 
                 <div class="nf-hero-code">
                     <div class="nf-hero-label">{{ __('shop.nozzle_finder_recommended') }}</div>
