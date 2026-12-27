@@ -524,6 +524,12 @@
                                     </a>
                                 </li>
                                 <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('nozzle.finder') }}">
+                                        <i class="fas fa-crosshairs"></i>
+                                        {{ __('shop.nozzle_finder_nav') }}
+                                    </a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" href="{{route('about-us')}}">
                                         <i class="fas fa-building"></i>
                                         {{ __('shop.about') }}

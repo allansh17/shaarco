@@ -6,6 +6,7 @@
                     <h3>{{ __('shop.quick_links') }}</h3>
                     <ul>
                         <li><a href="{{ route('products') }}">{{ __('shop.products') }}</a></li>
+                        <li><a href="{{ route('nozzle.finder') }}">{{ __('shop.nozzle_finder_nav') }}</a></li>
                         <!--  <li><a href="{{ route('index') }}">منتجات جديدة</a></li>
                         <li><a href="{{ route('index') }}">الأكثر مبيعا</a></li> -->
                         <li><a href="{{ route('contact_us') }}">{{ __('shop.contact') }}</a></li>
