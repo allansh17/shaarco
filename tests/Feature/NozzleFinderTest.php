@@ -119,6 +119,9 @@ class NozzleFinderTest extends TestCase
 
         $this->assertStringContainsString('html[dir="rtl"]', $css);
         $this->assertStringContainsString('IBM Plex Sans Arabic', $css);
+        $this->assertStringContainsString('.nf-ltr', $css);
+        $this->assertStringContainsString('unicode-bidi: isolate', $css);
+        $this->assertStringContainsString('direction: ltr', $css);
         $this->assertStringNotContainsString('.nf-products', $css);
         $this->assertStringNotContainsString('.nf-product-card', $css);
         $this->assertStringContainsString('Math.sqrt(4000 / psi)', $js);
@@ -126,9 +129,34 @@ class NozzleFinderTest extends TestCase
         $this->assertStringContainsString('(bar * lpm) / 510', $js);
         $this->assertStringContainsString('wa.me/', $js);
         $this->assertStringContainsString('970592340012', $js);
+        $this->assertStringContainsString('function ltrSpan', $js);
+        $this->assertStringContainsString('nf-ltr', $js);
+        $this->assertStringContainsString('dir="ltr"', $js);
         $this->assertStringNotContainsString('productsUrl', $js);
         $this->assertStringNotContainsString('fetchProducts', $js);
         $this->assertStringNotContainsString('nfProductGrid', $js);
+    }
+
+    public function test_page_isolates_numeric_readouts_for_rtl_bidi()
+    {
+        $response = $this->withSession(['locale' => 'ar'])->get('/nozzle-finder');
+
+        $response->assertOk();
+        $response->assertSee('class="nf-ltr"', false);
+        $response->assertSee('dir="ltr"', false);
+        $response->assertSee('nf-hero-value nf-ltr" dir="ltr"', false);
+        $response->assertSee('nf-stat-value nf-ltr" dir="ltr" data-nf-out="orifice"', false);
+        $response->assertSee('nf-compare-pressure nf-ltr" dir="ltr"', false);
+        $response->assertSee('nf-power-value nf-ltr" dir="ltr"', false);
+        $response->assertSee('nf-angle-deg nf-ltr" dir="ltr"', false);
+        $response->assertSee('<span class="nf-ltr" dir="ltr">200 Bar · 15 L/min</span>', false);
+        $response->assertSee('<span class="nf-ltr" dir="ltr">#045</span>', false);
+
+        $css = file_get_contents(public_path('stc_css/nozzle-finder.css'));
+        $this->assertMatchesRegularExpression(
+            '/\.nf-ltr\s*\{[^}]*direction:\s*ltr;[^}]*unicode-bidi:\s*isolate;/s',
+            $css
+        );
     }
 
     public function test_named_route_is_registered_without_products_endpoint()

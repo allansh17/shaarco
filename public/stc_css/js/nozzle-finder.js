@@ -197,6 +197,38 @@
     );
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /** Wrap a technical/numeric token so RTL never reorders #040 or "270.7 Bar". */
+  function ltrSpan(text) {
+    return '<span class="nf-ltr" dir="ltr">' + escapeHtml(text) + '</span>';
+  }
+
+  /**
+   * Isolate digits / unit tokens inside a mixed AR+EN sentence
+   * (e.g. power hints) without flipping the surrounding Arabic.
+   */
+  function isolateTechInText(text) {
+    var source = String(text || '');
+    var re = /[≤>]?\s*\d+(?:\.\d+)?(?:\s*(?:kW|HP|V|Bar|PSI|GPM|L\/min|كيلوواط|فولت))?/gi;
+    var out = '';
+    var last = 0;
+    var match;
+    while ((match = re.exec(source)) !== null) {
+      out += escapeHtml(source.slice(last, match.index));
+      out += ltrSpan(match[0]);
+      last = match.index + match[0].length;
+    }
+    out += escapeHtml(source.slice(last));
+    return out;
+  }
+
   function setText(sel, text) {
     var el = root.querySelector(sel);
     if (el) {
@@ -231,14 +263,14 @@
     var badgeEl = el.querySelector('[data-nf-compare-badge]');
 
     if (titleEl) {
-      titleEl.textContent =
-        (kind === 'tighter' ? (labels.tighter || 'Tighter') : (labels.looser || 'Looser')) +
+      titleEl.innerHTML =
+        escapeHtml(kind === 'tighter' ? (labels.tighter || 'Tighter') : (labels.looser || 'Looser')) +
         ' · ' +
-        formatSizeLabel(size);
+        ltrSpan(formatSizeLabel(size));
     }
     if (subEl) {
-      subEl.textContent =
-        (labels.orifice || 'Orifice') + ' ' + formatNum(size, 1);
+      subEl.innerHTML =
+        escapeHtml(labels.orifice || 'Orifice') + ' ' + ltrSpan(formatNum(size, 1));
     }
     if (pressureEl) {
       pressureEl.textContent = formatPressurePair(psi);
@@ -301,15 +333,15 @@
     setHtml(
       '[data-nf-out="heroMeta"]',
       '<strong>' +
-        state.angle +
-        '°</strong> ' +
-        (angle.name || '') +
+        ltrSpan(state.angle + '°') +
+        '</strong> ' +
+        escapeHtml(angle.name || '') +
         ' · <strong>' +
-        calc.stampLabel +
+        ltrSpan(calc.stampLabel) +
         '</strong> · ' +
-        (labels.exact || 'Exact') +
+        escapeHtml(labels.exact || 'Exact') +
         ' ' +
-        formatNum(calc.rawSize, 2)
+        ltrSpan(formatNum(calc.rawSize, 2))
     );
 
     setText('[data-nf-out="orifice"]', calc.stampLabel + ' (' + formatNum(calc.recommended, 1) + ')');
@@ -329,11 +361,11 @@
 
     var hintEl = root.querySelector('[data-nf-out="powerHint"]');
     if (hintEl) {
-      if (calc.kw <= 3) {
-        hintEl.textContent = labels.powerSingle || '≤ 3 kW: 220V single-phase OK';
-      } else {
-        hintEl.textContent = labels.powerThree || '> 3 kW: 380V 3-phase recommended';
-      }
+      hintEl.innerHTML = isolateTechInText(
+        calc.kw <= 3
+          ? (labels.powerSingle || '≤ 3 kW: 220V single-phase OK')
+          : (labels.powerThree || '> 3 kW: 380V 3-phase recommended')
+      );
     }
 
     if (waBtn) {

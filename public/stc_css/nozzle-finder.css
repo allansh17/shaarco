@@ -92,6 +92,9 @@
     color: var(--nf-ink);
     background: #fff;
     font-family: inherit;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: start;
 }
 
 .nf-input-row input[type="number"]:focus {
@@ -401,6 +404,13 @@
 
 .nf-wa-btn i {
     font-size: 1.2rem;
+}
+
+/* Isolate Latin/numeric technical tokens so RTL never reorders #040 or "270.7 Bar · 3926 PSI". */
+.nf-ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
 }
 
 html[dir="rtl"] .nf-compare-row .nf-compare-pressure {
