@@ -161,6 +161,8 @@ return [
     'whatsapp_inquire' => "I'd like to inquire about this product from your website",
     'badge_new' => 'NEW',
     'out_of_stock' => 'Out of Stock',
+    'live_search_view_all' => "View all results for ':query'",
+    'live_search_no_results' => 'No products found',
 
     // Privacy Policy & Account Deletion (Google Play compliance)
     'privacy_policy' => 'Privacy Policy',
