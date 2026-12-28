@@ -365,6 +365,7 @@
 </head>
 
 <body>
+    @include('layouts.stc_product.partials.mobile-install-banner')
 
     <!-- top-nav-bar -->
     <!-- social-links -->
@@ -600,7 +601,6 @@
 
     @yield('content')
     @include('layouts.stc_product.footer')
-    @include('layouts.stc_product.partials.mobile-install-banner')
 
 
 

@@ -85,6 +85,15 @@ class AppStoreBadgesTest extends TestCase
         $this->assertStringContainsString('html[dir="rtl"]', $css);
         $this->assertStringContainsString('min-width: 768px', $css);
 
+        // Slim top bar (never a fixed bottom overlay covering navbar/content).
+        $this->assertStringContainsString('position: relative', $css);
+        $this->assertStringContainsString('safe-area-inset-top', $css);
+        $this->assertStringContainsString('border-bottom: 1px solid rgba(255, 255, 255, 0.1)', $css);
+        $this->assertStringContainsString('z-index: 1035', $css);
+        $this->assertStringNotContainsString('bottom: 0', $css);
+        $this->assertStringNotContainsString('position: fixed', $css);
+        $this->assertStringNotContainsString('safe-area-inset-bottom', $css);
+
         $this->assertStringContainsString('ShaarCoApp', $js);
         $this->assertStringContainsString('ShaarCoAndroid', $js);
         $this->assertStringContainsString('ps\\.shaar\\.app', $js);
@@ -244,6 +253,17 @@ class AppStoreBadgesTest extends TestCase
         $this->assertStringContainsString('mobile-install-banner', $header);
         $this->assertStringContainsString('app-store-badges', $footer);
         $this->assertStringContainsString('shaarco_is_android_app', $footer);
+
+        // Banner must be the first content after <body>, above the storefront header/navbar.
+        $bodyPos = strpos($header, '<body>');
+        $bannerPos = strpos($header, "@include('layouts.stc_product.partials.mobile-install-banner')");
+        $headerTagPos = strpos($header, '<header>');
+        $this->assertNotFalse($bodyPos);
+        $this->assertNotFalse($bannerPos);
+        $this->assertNotFalse($headerTagPos);
+        $this->assertGreaterThan($bodyPos, $bannerPos);
+        $this->assertGreaterThan($bannerPos, $headerTagPos);
+        $this->assertSame(1, substr_count($header, "@include('layouts.stc_product.partials.mobile-install-banner')"));
     }
 
     protected function createSchema(): void
