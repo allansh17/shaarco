@@ -117,20 +117,18 @@ html[dir="rtl"] .shaarco-store-badge__soon {
   letter-spacing: 0;
 }
 
-/* ---- Mobile install banner ---- */
+/* ---- Mobile install banner (slim top bar above navbar) ---- */
 
 .shaarco-install-banner {
   display: none;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1080;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  position: relative;
+  z-index: 1035;
+  width: 100%;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
   background: rgba(17, 24, 28, 0.96);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   color: #fff;
+  box-sizing: border-box;
 }
 
 .shaarco-install-banner.is-visible {
