@@ -1,0 +1,237 @@
+/* ShaarCo Play Store / App Store badges + mobile install banner (LTR + RTL) */
+
+html.shaarco-android-app [data-hide-in-app="true"],
+body.shaarco-android-app [data-hide-in-app="true"] {
+  display: none !important;
+}
+
+/* ---- Footer download block ---- */
+
+.shaarco-app-downloads {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid #3c3c3c;
+  text-align: center;
+}
+
+.shaarco-app-downloads__title {
+  margin: 0 0 14px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.shaarco-app-downloads__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.shaarco-store-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none !important;
+  color: #fff !important;
+  border-radius: 8px;
+  transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+}
+
+.shaarco-store-badge__face {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 148px;
+  min-height: 46px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 8px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-sizing: border-box;
+}
+
+html[dir="rtl"] .shaarco-store-badge__face {
+  padding: 6px 12px 6px 14px;
+}
+
+.shaarco-store-badge__icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.shaarco-store-badge__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.15;
+  text-align: start;
+}
+
+.shaarco-store-badge__line1 {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  opacity: 0.95;
+}
+
+.shaarco-store-badge__line2 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.shaarco-store-badge.is-live:hover,
+.shaarco-store-badge.is-live:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.shaarco-store-badge.is-soon {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.shaarco-store-badge__soon {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #3887CD;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+html[dir="rtl"] .shaarco-store-badge__soon {
+  letter-spacing: 0;
+}
+
+/* ---- Mobile install banner ---- */
+
+.shaarco-install-banner {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1080;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(17, 24, 28, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.28);
+  color: #fff;
+}
+
+.shaarco-install-banner.is-visible {
+  display: block;
+}
+
+.shaarco-install-banner__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.shaarco-install-banner__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shaarco-install-banner__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  object-fit: contain;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.shaarco-install-banner__title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shaarco-install-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.shaarco-install-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #3887CD;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.shaarco-install-banner__cta:hover,
+.shaarco-install-banner__cta:focus-visible {
+  background: #2f74b1;
+  color: #fff !important;
+}
+
+.shaarco-install-banner__dismiss {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #ADB7BC;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shaarco-install-banner__dismiss:hover,
+.shaarco-install-banner__dismiss:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+
+@media (min-width: 768px) {
+  .shaarco-install-banner,
+  .shaarco-install-banner.is-visible {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .shaarco-store-badge__face {
+    min-width: 136px;
+    min-height: 42px;
+    padding: 5px 12px 5px 10px;
+  }
+
+  .shaarco-store-badge__line2 {
+    font-size: 14px;
+  }
+}

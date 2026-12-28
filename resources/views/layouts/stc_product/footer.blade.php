@@ -66,6 +66,10 @@
         </div>
     </div>
 
+    @unless(shaarco_is_android_app())
+        @include('layouts.stc_product.partials.app-store-badges')
+    @endunless
+
     <div class="footer_bottom">
         <p>{{ __('shop.credits') }}</p>
 

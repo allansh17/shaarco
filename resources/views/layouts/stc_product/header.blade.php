@@ -1,8 +1,9 @@
 @php
     $siteLocale = app()->getLocale() === 'en' ? 'en' : 'ar';
+    $isShaarCoAndroidApp = shaarco_is_android_app();
 @endphp
 <!doctype html>
-<html lang="{{ $siteLocale }}" dir="{{ $siteLocale === 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ $siteLocale }}" dir="{{ $siteLocale === 'ar' ? 'rtl' : 'ltr' }}"@if($isShaarCoAndroidApp) class="shaarco-android-app"@endif>
 
 <head>
     <!-- Required meta tags -->
@@ -34,6 +35,7 @@
     <link rel="stylesheet" href="{{ asset('stc_css/style.css') }}?v={{ @filemtime(public_path('stc_css/style.css')) ?: time() }}" />
     <link rel="stylesheet" href="{{ asset('stc_css/water-effects.css') }}?v={{ @filemtime(public_path('stc_css/water-effects.css')) ?: time() }}" />
     <link rel="stylesheet" href="{{ asset('stc_css/live-search.css') }}?v={{ @filemtime(public_path('stc_css/live-search.css')) ?: time() }}" />
+    <link rel="stylesheet" href="{{ asset('stc_css/app-store-badges.css') }}?v={{ @filemtime(public_path('stc_css/app-store-badges.css')) ?: time() }}" />
 
     <title>@yield('title', __('shop.home'))</title>
     @stack('head')
@@ -598,6 +600,7 @@
 
     @yield('content')
     @include('layouts.stc_product.footer')
+    @include('layouts.stc_product.partials.mobile-install-banner')
 
 
 
@@ -873,6 +876,7 @@
     </script>
 
     <script src="{{ asset('stc_css/js/water-ripple.js') }}?v={{ @filemtime(public_path('stc_css/js/water-ripple.js')) ?: time() }}" defer></script>
+    <script src="{{ asset('stc_css/js/app-store-badges.js') }}?v={{ @filemtime(public_path('stc_css/js/app-store-badges.js')) ?: time() }}" defer></script>
     <script>
         window.ShaarcoLiveSearch = {
             endpoint: @json(route('search.suggest')),
