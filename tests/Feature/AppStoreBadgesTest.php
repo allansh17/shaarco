@@ -99,6 +99,18 @@ class AppStoreBadgesTest extends TestCase
         $this->assertStringContainsString('ps\\.shaar\\.app', $js);
         $this->assertStringContainsString('localStorage', $js);
         $this->assertStringContainsString('data-hide-in-app', $js);
+
+        // Hamburger menu top offset tracks the visible install banner height.
+        $this->assertStringContainsString('--shaarco-install-banner-h', $css);
+        $this->assertStringContainsString('var(--shaarco-install-banner-h, 0px)', $css);
+        $this->assertStringContainsString('calc(102px + var(--shaarco-install-banner-h, 0px))', $css);
+        $this->assertStringContainsString('calc(96px + var(--shaarco-install-banner-h, 0px))', $css);
+        $this->assertStringContainsString('--shaarco-install-banner-h', $js);
+        $this->assertStringContainsString('setProperty', $js);
+        $this->assertStringContainsString('offsetHeight', $js);
+        $this->assertStringContainsString('resize', $js);
+        $this->assertStringContainsString('clearBannerHeightVar', $js);
+        $this->assertStringContainsString('syncBannerHeightVar', $js);
     }
 
     public function test_footer_shows_coming_soon_badges_and_hides_banner_when_urls_empty()

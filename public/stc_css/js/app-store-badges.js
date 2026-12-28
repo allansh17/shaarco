@@ -2,12 +2,14 @@
  * ShaarCo store badges + mobile install banner.
  * Hides [data-hide-in-app] inside the Android app WebView;
  * shows the slim install banner on mobile browsers when a store URL is live.
+ * Syncs --shaarco-install-banner-h so the fixed hamburger menu clears the top bar.
  */
 (function () {
   'use strict';
 
   var DISMISS_KEY_DEFAULT = 'shaarco_install_banner_dismissed_until';
   var DISMISS_DAYS_DEFAULT = 14;
+  var BANNER_H_VAR = '--shaarco-install-banner-h';
 
   function isShaarCoAndroidApp() {
     if (window.ShaarCoApp || window.ShaarCoAndroid) {
@@ -33,6 +35,36 @@
     return false;
   }
 
+  function setBannerHeightVar(px) {
+    try {
+      document.documentElement.style.setProperty(BANNER_H_VAR, (px || 0) + 'px');
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function clearBannerHeightVar() {
+    setBannerHeightVar(0);
+  }
+
+  function syncBannerHeightVar(banner) {
+    if (!banner) {
+      clearBannerHeightVar();
+      return;
+    }
+
+    if (
+      banner.hasAttribute('hidden') ||
+      !banner.classList.contains('is-visible') ||
+      (window.matchMedia && window.matchMedia('(min-width: 768px)').matches)
+    ) {
+      clearBannerHeightVar();
+      return;
+    }
+
+    setBannerHeightVar(banner.offsetHeight || 0);
+  }
+
   function markInApp() {
     try {
       document.documentElement.classList.add('shaarco-android-app');
@@ -47,7 +79,10 @@
     for (var i = 0; i < nodes.length; i++) {
       nodes[i].setAttribute('hidden', 'hidden');
       nodes[i].style.display = 'none';
+      nodes[i].classList.remove('is-visible');
     }
+
+    clearBannerHeightVar();
   }
 
   function isIos() {
@@ -84,12 +119,14 @@
   function initInstallBanner() {
     var banner = document.getElementById('shaarcoInstallBanner');
     if (!banner) {
+      clearBannerHeightVar();
       return;
     }
 
     if (isShaarCoAndroidApp()) {
       banner.setAttribute('hidden', 'hidden');
       banner.classList.remove('is-visible');
+      clearBannerHeightVar();
       return;
     }
 
@@ -103,10 +140,12 @@
       storeUrl = playUrl;
     } else {
       // Desktop / unknown — CSS already hides; keep markup quiet.
+      clearBannerHeightVar();
       return;
     }
 
     if (!storeUrl) {
+      clearBannerHeightVar();
       return;
     }
 
@@ -117,6 +156,7 @@
     }
 
     if (readDismissUntil(storageKey) > Date.now()) {
+      clearBannerHeightVar();
       return;
     }
 
@@ -128,12 +168,26 @@
     banner.removeAttribute('hidden');
     banner.classList.add('is-visible');
 
+    // Measure after layout so offsetHeight reflects the visible top bar.
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () {
+        syncBannerHeightVar(banner);
+      });
+    } else {
+      syncBannerHeightVar(banner);
+    }
+
+    window.addEventListener('resize', function () {
+      syncBannerHeightVar(banner);
+    });
+
     var dismissBtn = banner.querySelector('[data-shaarco-install-dismiss]');
     if (dismissBtn) {
       dismissBtn.addEventListener('click', function () {
         writeDismissUntil(storageKey, dismissDays);
         banner.classList.remove('is-visible');
         banner.setAttribute('hidden', 'hidden');
+        clearBannerHeightVar();
       });
     }
   }
@@ -154,6 +208,8 @@
 
   window.ShaarCoStoreBadges = {
     isShaarCoAndroidApp: isShaarCoAndroidApp,
-    markInApp: markInApp
+    markInApp: markInApp,
+    syncBannerHeightVar: syncBannerHeightVar,
+    clearBannerHeightVar: clearBannerHeightVar
   };
 })();

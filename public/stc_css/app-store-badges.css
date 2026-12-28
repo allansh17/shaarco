@@ -117,6 +117,28 @@ html[dir="rtl"] .shaarco-store-badge__soon {
   letter-spacing: 0;
 }
 
+/* Banner height sync'd by app-store-badges.js so the fixed hamburger menu clears the top bar. */
+:root {
+  --shaarco-install-banner-h: 0px;
+}
+
+/*
+ * Mobile slide-down menu (.navbar-collapse) uses a fixed top in style.css
+ * (102px ≤991px, 96px ≤767px). Shift it down by the live banner height when
+ * the install bar is visible — LTR and RTL share the same top offset.
+ */
+@media (max-width: 991px) {
+  .navbar-collapse {
+    top: calc(102px + var(--shaarco-install-banner-h, 0px));
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar-collapse {
+    top: calc(96px + var(--shaarco-install-banner-h, 0px));
+  }
+}
+
 /* ---- Mobile install banner (slim top bar above navbar) ---- */
 
 .shaarco-install-banner {
