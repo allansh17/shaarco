@@ -489,6 +489,57 @@ function company_setting(){
         return $company_settings; 
 }
 
+/**
+ * Detect the ShaarCo Android app WebView (server-side).
+ *
+ * Signals (any one is enough):
+ * - X-Requested-With: ps.shaar.app (Android WebView default package header)
+ * - User-Agent containing "ShaarCo" or "ps.shaar.app"
+ */
+function shaarco_is_android_app($request = null): bool
+{
+    $request = $request ?: (function_exists('request') ? request() : null);
+    if ($request === null) {
+        return false;
+    }
+
+    $package = strtolower((string) config('mobile_app.package_name', 'ps.shaar.app'));
+    $xRequestedWith = strtolower(trim((string) $request->header('X-Requested-With', '')));
+    if ($package !== '' && $xRequestedWith === $package) {
+        return true;
+    }
+
+    $ua = strtolower((string) $request->userAgent());
+    if ($ua === '') {
+        return false;
+    }
+
+    if (strpos($ua, 'shaarco') !== false) {
+        return true;
+    }
+
+    if ($package !== '' && strpos($ua, $package) !== false) {
+        return true;
+    }
+
+    return false;
+}
+
+function shaarco_play_store_url(): string
+{
+    return trim((string) config('mobile_app.play_store_url', ''));
+}
+
+function shaarco_app_store_url(): string
+{
+    return trim((string) config('mobile_app.app_store_url', ''));
+}
+
+function shaarco_has_any_store_url(): bool
+{
+    return shaarco_play_store_url() !== '' || shaarco_app_store_url() !== '';
+}
+
 // Get appropriate icon for brand based on name
 function get_brand_icon($brandName) {
     $brandName = strtolower(trim($brandName));
