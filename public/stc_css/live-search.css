@@ -205,10 +205,13 @@ html[dir="rtl"] .shaarco-live-search__side {
   .search-bar .shaarco-live-search,
   .search-custom_btn .shaarco-live-search {
     position: absolute;
-    width: min(100vw - 24px, 100%);
-    max-width: min(100vw - 24px, 560px);
-    inset-inline-start: 0;
-    inset-inline-end: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    inset-inline-start: 12px;
+    inset-inline-end: 12px;
+    box-sizing: border-box;
   }
 
   .shaarco-live-search__name {

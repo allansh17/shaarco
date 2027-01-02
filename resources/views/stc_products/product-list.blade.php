@@ -27,7 +27,9 @@
         font-size: 14px;
         text-align: center;
         z-index: 10;
-        white-space: nowrap;
+        white-space: normal;
+        max-width: calc(100% - 16px);
+        overflow-wrap: anywhere;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 

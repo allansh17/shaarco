@@ -43,23 +43,21 @@
                         </a>
                     </div>
                     <p>{{ __('shop.support_label') }}</p>
-                    <div class="phone_foot" style="    display: inline-flex;align-items: anchor-center;">
-                        <i class="fa-brands fa-whatsapp" style="margin-left: 15px; color: #dde1de;"></i>
-                        &nbsp;&nbsp;
+                    <div class="phone_foot">
+                        <i class="fa-brands fa-whatsapp" style="color: #dde1de;" aria-hidden="true"></i>
                         <div>
                             <a href="https://wa.me/972585332645" target="_blank" rel="noopener">00972585332645</a>
                             <a href="https://wa.me/972524012039" target="_blank" rel="noopener">00972524012039</a>
                         </div>
-                        
                     </div>
                     <p>{{ __('shop.address') }}</p>
-                    <div class="phone_foot" style="    display: inline-flex;align-items: anchor-center;">
-                        <i class="fa-solid fa-envelope" style="margin-left: 15px; color: #ddd;"></i>&nbsp;&nbsp;
+                    <div class="phone_foot">
+                        <i class="fa-solid fa-envelope" style="color: #ddd;" aria-hidden="true"></i>
                         <div>
-                            <p style="display: flex; align-items: baseline;"><a href="mailto:allansh17@hotmail.com">allansh17@hotmail.com</a>&nbsp;&nbsp;- {{ __('shop.retail') }} </p>
-                            <p style="display: flex; align-items: baseline;"><a href="mailto:magic-washer11@hotmail.com">magic-washer11@hotmail.com</a>&nbsp;&nbsp;- {{ __('shop.wholesale') }}</p>
-                            <p style="display: flex; align-items: baseline;"><a href="mailto:stc@shaar.ps">stc@shaar.ps</a>&nbsp;&nbsp;- {{ __('shop.management') }}</p>
-                        </div>    
+                            <p><a href="mailto:allansh17@hotmail.com">allansh17@hotmail.com</a> - {{ __('shop.retail') }}</p>
+                            <p><a href="mailto:magic-washer11@hotmail.com">magic-washer11@hotmail.com</a> - {{ __('shop.wholesale') }}</p>
+                            <p><a href="mailto:stc@shaar.ps">stc@shaar.ps</a> - {{ __('shop.management') }}</p>
+                        </div>
                     </div>
                 </div>
             </div>

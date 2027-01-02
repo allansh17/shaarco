@@ -111,7 +111,10 @@
     font-weight: 700;
     padding: 6px 12px;
     border-radius: 4px;
-    white-space: nowrap;
+    white-space: normal;
+    max-width: calc(100% - 16px);
+    overflow-wrap: anywhere;
+    text-align: center;
     pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
@@ -233,7 +236,14 @@
     font-size: 1rem;
     color: #495057;
     font-weight: 600;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+@media (min-width: 768px) {
+    .warranty-text {
+        white-space: nowrap;
+    }
 }
 
 </style>
