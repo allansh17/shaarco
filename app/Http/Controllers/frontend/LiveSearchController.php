@@ -144,7 +144,7 @@ class LiveSearchController extends Controller
             return null;
         }
 
-        return asset('uploads/product/product_image/' . $filename);
+        return optimized_upload_url('product/product_image/' . $filename, 'thumb');
     }
 
     protected function escapeLike(string $value): string

@@ -261,7 +261,9 @@
                                         
                                     </div> -->
                                     <div class="hero_images" id="banner-img">
-                                        <img src="{{ asset('uploads/slider_image/' . $slider->image) }}" alt="First slide">     
+                                        <img src="{{ optimized_upload_url('slider_image/' . $slider->image, 'large') }}"
+                                             alt="First slide"
+                                             @if($key > 0) loading="lazy" decoding="async" @else decoding="async" @endif>
                                     </div>
                                     <div class="slider_btn_hero">
                                         <a href="{{route('products')}}">
@@ -325,7 +327,11 @@
                     <div class="bubble_content">
                         <div class="brand_logo_container">
                             @if($brand->image && file_exists(public_path('uploads/Brands/' . $brand->image)))
-                                <img src="{{ asset('uploads/Brands/' . $brand->image) }}" alt="{{ $brand->name }}" class="brand_logo">
+                                <img src="{{ optimized_upload_url('Brands/' . $brand->image, 'thumb') }}"
+                                     alt="{{ $brand->name }}"
+                                     class="brand_logo"
+                                     loading="lazy"
+                                     decoding="async">
                             @else
                                 <div class="brand_logo_fallback">
                                     <i class="{{ get_brand_icon($brand->name) }}"></i>
@@ -398,7 +404,10 @@
                         <div class="product_card">
                             <a href="{{ route('productdetails', $product->id) }}">
                                 <div class="product_img">
-                                    <img src="{{asset('uploads/product/product_image/' . $product->product_image)}}" alt="">
+                                    <img src="{{ optimized_upload_url('product/product_image/' . $product->product_image, 'thumb') }}"
+                                         alt="{{ $product->name }}"
+                                         loading="lazy"
+                                         decoding="async">
                                     @include('stc_products.partials.new-badge', ['product' => $product])
                                 </div>
                                 <div class="product_con">
@@ -530,7 +539,10 @@
                                     <p>{!! $product->full_description !!}</p>
                                 </div>
                                 <div class="imag_offer">
-                                    <img src="{{asset('uploads/product/product_image/' . $product->product_image)}}" alt="">
+                                    <img src="{{ optimized_upload_url('product/product_image/' . $product->product_image, 'thumb') }}"
+                                         alt="{{ $product->name }}"
+                                         loading="lazy"
+                                         decoding="async">
                                     @include('stc_products.partials.new-badge', ['product' => $product])
                                 </div>
 
@@ -573,8 +585,10 @@
                                 
                                    
                                     <div class="hero_imagess" id="bannerr-img">
-                                        <img src="{{ asset('uploads/ad_image/' . $slider->image) }}" alt="First slide">
-
+                                        <img src="{{ optimized_upload_url('ad_image/' . $slider->image, 'large') }}"
+                                             alt="Advertisement"
+                                             loading="lazy"
+                                             decoding="async">
                                     </div>
 
                                 @endforeach
@@ -703,15 +717,28 @@
 <!-- Brand Navigation Script -->
 <script>
 $(document).ready(function() {
-    // Brand navigation data
-    const brandsData = @json($brands);
-    const categoryImageBase = @json(asset('uploads/Category'));
+    // Brand navigation data (category image_url points at optimized thumbs when available)
+    @php
+        $brandsNavPayload = $brands->map(function ($brand) {
+            $data = $brand->toArray();
+            if (!empty($data['categories'])) {
+                foreach ($data['categories'] as &$category) {
+                    if (!empty($category['image'])) {
+                        $category['image_url'] = optimized_upload_url('Category/' . $category['image'], 'thumb');
+                    }
+                }
+                unset($category);
+            }
+            return $data;
+        })->values();
+    @endphp
+    const brandsData = @json($brandsNavPayload);
 
     function categoryThumbHtml(category) {
-        if (category.image) {
-            const src = categoryImageBase + '/' + category.image;
+        const src = category.image_url || null;
+        if (src) {
             return `<div class="category_thumb category_thumb--photo">
-                <img src="${src}" alt="">
+                <img src="${src}" alt="" loading="lazy" decoding="async">
             </div>`;
         }
         return `<div class="category_thumb category_thumb--fallback">
