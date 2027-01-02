@@ -121,7 +121,7 @@ class StaffOrderController extends Controller
                 'name' => $product && !empty($product->name) ? (string) $product->name : ('Product #' . $row->product_id),
                 'code' => $product && !empty($product->code) ? (string) $product->code : null,
                 'image' => $product && !empty($product->product_image)
-                    ? asset('uploads/product/product_image/' . $product->product_image)
+                    ? optimized_upload_url('product/product_image/' . $product->product_image, 'thumb')
                     : null,
                 'qty' => $qty,
                 'unit_price' => $unit,

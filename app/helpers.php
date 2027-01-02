@@ -402,8 +402,28 @@ function image_upload_public($file, $storePath, $imgName = "default")
         $filename1 = $imgName;
     }
     $uplode_image_path = public_path() . '/' . $storePath;
+    if (!is_dir($uplode_image_path)) {
+        @mkdir($uplode_image_path, 0755, true);
+    }
     $file->move($uplode_image_path, $filename1);
+
+    // Build small/large WebP (or JPEG) variants for the storefront. Never touches the original.
+    if (class_exists(\App\Services\ImageOptimizeService::class)) {
+        app(\App\Services\ImageOptimizeService::class)->optimizeUploadedFile($storePath, $filename1);
+    }
+
     return $filename1;
+}
+
+/**
+ * Public URL for an optimized upload variant (falls back to the original if missing).
+ *
+ * @param string|null $pathUnderUploads e.g. "Brands/foo.png" or "uploads/Brands/foo.png"
+ * @param string $size "thumb" (lists/cards/logos) or "large" (detail/zoom/hero)
+ */
+function optimized_upload_url($pathUnderUploads, $size = 'thumb')
+{
+    return app(\App\Services\ImageOptimizeService::class)->url($pathUnderUploads, $size);
 }
 function delteFile($filePath)
 {

@@ -925,7 +925,7 @@
                                                             @endphp
                                                             @php
                                                                 $thumbUrl = !empty($item['product_image'])
-                                                                    ? asset('uploads/product/product_image/' . $item['product_image'])
+                                                                    ? optimized_upload_url('product/product_image/' . $item['product_image'], 'thumb')
                                                                     : asset('stc_css/images/shaarco-logo.png');
                                                             @endphp
                                                             <tr class="cart-item-row"
@@ -941,8 +941,8 @@
                                                                         <img src="{{ $thumbUrl }}"
                                                                             alt="{{ $item['name'] }}"
                                                                             class="cart-product-thumb"
-                                                                            loading="eager"
-                                                                            decoding="sync">
+                                                                            loading="lazy"
+                                                                            decoding="async">
                                                                         <div class="cart-product-meta">
                                                                             <span class="cart-product-name">{{ $item['name'] }}</span>
                                                                             @if($productCode !== '')

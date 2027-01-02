@@ -242,7 +242,10 @@
                                 <div class="product_card {{ $product->stock_status == 0 ? 'out-of-stock-card' : '' }}">
                                     <a href="{{ route('productdetails', $product->id) }}">
                                      <div class="product_img {{ $product->stock_status == 0 ? 'out-of-stock' : '' }} {{ app()->getLocale() === 'en' ? 'english' : '' }}">
-                            <img src="{{ asset('uploads/product/product_image/' . $product->product_image) }}" alt="">
+                            <img src="{{ optimized_upload_url('product/product_image/' . $product->product_image, 'thumb') }}"
+                                 alt="{{ $product->name }}"
+                                 loading="lazy"
+                                 decoding="async">
                             @include('stc_products.partials.new-badge', ['product' => $product])
                         </div>
                                         <div class="product_con">

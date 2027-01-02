@@ -276,12 +276,13 @@
                         @include('stc_products.partials.new-badge', ['product' => $productdetails])
                         <ul id="lightSlider">
                             <!-- Main Display Image (First Item) -->
-                          <li data-thumb="{{ asset('uploads/product/product_image/' . $productdetails->product_image) }}">
+                          <li data-thumb="{{ optimized_upload_url('product/product_image/' . $productdetails->product_image, 'thumb') }}">
     <div class="image-container">
-        <a href="{{ asset('uploads/product/product_image/' . $productdetails->product_image) }}" target="_blank" class="clickable-image" title="انقر لفتح الصورة في نافذة جديدة">
-            <img id="mainDisplay" 
-                 src="{{ asset('uploads/product/product_image/' . $productdetails->product_image) }}" 
-                 alt="Main Product Image" />
+        <a href="{{ optimized_upload_url('product/product_image/' . $productdetails->product_image, 'large') }}" target="_blank" class="clickable-image" title="انقر لفتح الصورة في نافذة جديدة">
+            <img id="mainDisplay"
+                 src="{{ optimized_upload_url('product/product_image/' . $productdetails->product_image, 'large') }}"
+                 alt="Main Product Image"
+                 decoding="async" />
         </a>
     </div>
 </li>
@@ -295,7 +296,7 @@
                                     $videoThumb = asset('uploads/product/listing_images/istockphoto-1370510901-612x612.jpg');
                                 @endphp
                         
-                                <li data-thumb="{{ $isVideo ? $videoThumb : asset('uploads/product/listing_images/' . $video->list_image) }}">
+                                <li data-thumb="{{ $isVideo ? $videoThumb : optimized_upload_url('product/listing_images/' . $video->list_image, 'thumb') }}">
                                     @if($isVideo)
                                         <!-- Video -->
                                         <video class="thumbnail" width="640" height="360" controls>
@@ -305,10 +306,12 @@
                                     @else
                                         <!-- Image -->
                                         <div class="image-container">
-                                            <a href="{{ asset('uploads/product/listing_images/' . $video->list_image) }}" target="_blank" class="clickable-image" title="انقر لفتح الصورة في نافذة جديدة">
-                                                <img class="thumbnail" 
-                                                     src="{{ asset('uploads/product/listing_images/' . $video->list_image) }}" 
-                                                     alt="Product Image" />
+                                            <a href="{{ optimized_upload_url('product/listing_images/' . $video->list_image, 'large') }}" target="_blank" class="clickable-image" title="انقر لفتح الصورة في نافذة جديدة">
+                                                <img class="thumbnail"
+                                                     src="{{ optimized_upload_url('product/listing_images/' . $video->list_image, 'large') }}"
+                                                     alt="Product Image"
+                                                     loading="lazy"
+                                                     decoding="async" />
                                             </a>
                                         </div>
                                     @endif
@@ -548,7 +551,10 @@
                         <div class="product_card">
                             <a href="{{ url('productdetails') }}/{{ $product->id }}">
                               <div class="product_img {{ $product->stock_status == 0 ? 'out-of-stock' : '' }}">
-    <img src="{{ asset('uploads/product/product_image/' . $product->product_image) }}" alt="">
+    <img src="{{ optimized_upload_url('product/product_image/' . $product->product_image, 'thumb') }}"
+         alt="{{ $product->name }}"
+         loading="lazy"
+         decoding="async">
     @include('stc_products.partials.new-badge', ['product' => $product])
     @if($product->stock_status == 0)
         <div class="out-of-stock-text">{{ __('shop.out_of_stock') }}</div>

@@ -63,7 +63,11 @@
                 </div>
                 <div class="col-md-6">
                     <div class="about_hero_img">
-                        <img src="{{ asset('uploads/page/' . $about->image) }}" alt="About Image" style="width: 500px; height: 450px; object-fit: cover;">
+                        <img src="{{ optimized_upload_url('page/' . $about->image, 'large') }}"
+                             alt="About Image"
+                             style="width: 500px; height: 450px; object-fit: cover;"
+                             loading="lazy"
+                             decoding="async">
                         {{-- <img src="{{asset('uploads/page/' . $about->image)}}" alt="" width="100%" height="50%"/> --}}
                     </div>
                 </div>
